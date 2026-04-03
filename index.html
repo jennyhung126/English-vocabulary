@@ -1,0 +1,1504 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="單詞練習">
+<meta name="theme-color" content="#fdf8ee">
+<meta name="description" content="Jenny 英文單詞練習 App">
+<link rel="manifest" id="pwa-manifest">
+<link rel="apple-touch-icon" id="pwa-icon">
+<title>英文單詞練習</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+TC:wght@300;400;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&family=DM+Mono:wght@400;500&family=Caveat:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#fdf8ee;--bg2:#faf2e0;--bg3:#f5e8cc;
+  --surface:#fffdf7;--surface2:#fef7e8;
+  --pink:#e8a0be;--pink2:#f4c6db;--pink3:#fef0f6;--pink4:#F8BBD0;--pinktext:#c0608e;
+  --gold:#c9913a;--gold2:#e8b96a;--gold3:#f5dfa8;
+  --text:#2d1f2d;--text2:#6b4f6b;--text3:#a08898;
+  --ok:#2d8a6b;--ok-bg:#e8f7f2;--err:#c0392b;--err-bg:#fdecea;
+  --border:rgba(232,160,190,0.22);--border2:rgba(201,145,58,0.22);
+  --shadow:0 2px 16px rgba(45,31,45,0.07);--shadow2:0 4px 24px rgba(45,31,45,0.10);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+html{font-size:16px;}
+body{font-family:'DM Sans','Noto Serif TC',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;overflow-x:hidden;}
+body::before{content:'';position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(circle at 8% 12%,rgba(232,160,190,0.07) 0%,transparent 45%),
+             radial-gradient(circle at 92% 85%,rgba(201,145,58,0.06) 0%,transparent 45%);}
+.app{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:1.4rem 1.2rem 4rem;}
+
+/* HEADER */
+header{text-align:center;margin-bottom:1.6rem;padding:1.3rem 1rem 1rem;
+  background:var(--surface);border-radius:20px;border:1px solid var(--border2);box-shadow:var(--shadow);position:relative;}
+.app-title{font-family:'Playfair Display','Noto Serif TC',serif;font-size:1.85rem;font-weight:700;
+  color:#e8789e;
+  letter-spacing:-0.01em;margin-bottom:0.1rem;}
+.app-subtitle{font-family:'Caveat',cursive;font-size:1.15rem;font-weight:500;
+  color:#c0608e;letter-spacing:0.02em;opacity:0.88;}
+.jenny-tag{position:absolute;top:0.8rem;right:1rem;font-size:0.7rem;color:var(--pinktext);
+  font-family:'Noto Serif TC',serif;font-style:italic;opacity:0.85;}
+
+/* NAV */
+.top-nav{display:flex;margin-bottom:1.4rem;background:var(--surface);border-radius:14px;
+  border:1px solid var(--border2);overflow:hidden;box-shadow:var(--shadow);}
+.nav-tab{flex:1;padding:0.65rem 0.3rem;border:none;background:transparent;color:var(--text3);
+  cursor:pointer;font-family:'DM Sans',sans-serif;font-size:0.74rem;font-weight:500;
+  transition:all 0.2s;border-right:1px solid var(--border);line-height:1.3;}
+.nav-tab:last-child{border-right:none;}
+.nav-tab.active{background:var(--pink);color:#fff;font-weight:600;}
+.nav-tab:hover:not(.active){background:var(--pink3);color:var(--pinktext);}
+
+/* SCREENS */
+.screen{display:none;animation:fadeUp 0.28s ease;}
+.screen.active{display:block;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* CARD */
+.card{background:var(--surface);border:1px solid var(--border2);border-radius:18px;
+  padding:1.5rem;margin-bottom:1.1rem;box-shadow:var(--shadow);animation:fadeUp 0.28s ease;}
+.card-accent{border-left:3px solid var(--pink);}
+
+/* BADGE */
+.badge{display:inline-block;font-size:0.67rem;background:var(--pink3);color:var(--pinktext);
+  border-radius:20px;padding:2px 10px;margin-bottom:0.8rem;font-weight:500;}
+.badge-gold{background:var(--gold3);color:var(--gold);}
+
+/* STATS */
+.stats{display:flex;gap:0.55rem;margin-bottom:1.2rem;}
+.stat{flex:1;background:var(--surface);border-radius:12px;padding:0.6rem 0.4rem;
+  border:1px solid var(--border2);text-align:center;box-shadow:var(--shadow);}
+.stat-val{font-size:1.2rem;font-weight:700;color:var(--pinktext);font-family:'DM Mono',monospace;}
+.stat-lab{font-size:0.63rem;color:var(--text3);margin-top:1px;}
+
+/* BUTTONS */
+.btn{padding:0.58rem 1.2rem;border-radius:10px;font-family:'DM Sans',sans-serif;font-weight:600;
+  font-size:0.84rem;cursor:pointer;transition:all 0.18s;border:none;display:inline-flex;align-items:center;gap:5px;}
+.btn-primary{background:var(--pink);color:#fff;box-shadow:0 3px 10px rgba(232,160,190,0.35);}
+.btn-primary:hover{background:var(--pinktext);transform:translateY(-1px);}
+.btn-secondary{background:var(--surface2);color:var(--text2);border:1px solid var(--border2);}
+.btn-secondary:hover{background:var(--pink3);color:var(--pinktext);border-color:var(--pink);}
+.btn-gold{background:var(--gold);color:#fff;box-shadow:0 3px 10px rgba(201,145,58,0.3);}
+.btn-gold:hover{background:var(--gold2);}
+.btn-sm{padding:0.38rem 0.85rem;font-size:0.77rem;border-radius:8px;}
+.btn-row{display:flex;gap:0.55rem;margin-top:0.9rem;flex-wrap:wrap;align-items:center;}
+
+/* SPEAK BTN */
+.sp-btn{display:inline-flex;align-items:center;gap:4px;background:var(--pink3);
+  border:1px solid rgba(232,160,190,0.35);color:var(--pinktext);border-radius:8px;
+  padding:4px 11px;font-size:0.76rem;cursor:pointer;transition:all 0.18s;
+  font-family:'DM Sans',sans-serif;font-weight:500;}
+.sp-btn:hover{background:var(--pink);color:#fff;}
+
+/* INPUTS */
+.inp{width:100%;padding:0.65rem 0.95rem;background:var(--bg2);border:1.5px solid var(--border2);
+  border-radius:10px;color:var(--text);font-size:0.98rem;font-family:'DM Mono',monospace;
+  outline:none;transition:border-color 0.2s;caret-color:var(--pinktext);}
+.inp:focus{border-color:var(--pink);background:var(--surface);}
+.inp.ok{border-color:var(--ok);background:var(--ok-bg);}
+.inp.err{border-color:var(--err);background:var(--err-bg);}
+
+/* PROMPT */
+.plabel{font-size:0.7rem;color:var(--text3);margin-bottom:0.35rem;text-transform:uppercase;letter-spacing:0.08em;}
+.pword{font-family:'Playfair Display',serif;font-size:1.65rem;font-weight:700;color:var(--text);line-height:1.25;margin-bottom:0.3rem;}
+.pzh{font-family:'Noto Serif TC',serif;font-size:1.45rem;color:var(--pinktext);}
+
+/* LETTER SLOTS */
+.slots{display:flex;gap:4px;flex-wrap:wrap;margin:0.7rem 0;}
+.slot{width:35px;height:43px;border-radius:7px;background:var(--bg2);border:1.5px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:1rem;font-weight:700;color:var(--text);transition:all 0.18s;text-transform:uppercase;}
+.slot.act{border-color:var(--pink);background:var(--pink3);}
+.slot.fil{border-color:var(--gold);background:var(--gold3);}
+.slot.ok{border-color:var(--ok);color:var(--ok);background:var(--ok-bg);}
+.slot.err{border-color:var(--err);color:var(--err);background:var(--err-bg);animation:shk 0.3s;}
+@keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
+.slot.sp{width:14px;background:transparent;border:none;}
+
+.hint-ltrs{display:flex;gap:4px;flex-wrap:wrap;margin-bottom:0.7rem;}
+.hltr{width:33px;height:33px;border-radius:7px;background:var(--bg2);border:1px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'DM Mono',monospace;font-size:0.87rem;color:var(--text2);cursor:pointer;
+  transition:all 0.15s;text-transform:uppercase;user-select:none;font-weight:500;}
+.hltr:hover{background:var(--pink3);color:var(--pinktext);border-color:var(--pink);}
+.hltr.used{opacity:0.22;pointer-events:none;}
+
+/* FEEDBACK */
+.fb{padding:0.85rem 1rem;border-radius:12px;margin-top:0.75rem;font-size:0.86rem;display:none;animation:fadeUp 0.2s ease;}
+.fb.show{display:block;}
+.fb.ok{background:var(--ok-bg);border:1px solid rgba(45,138,107,0.28);color:var(--ok);}
+.fb.err{background:var(--err-bg);border:1px solid rgba(192,57,43,0.22);color:var(--err);}
+.fb-ans{font-family:'DM Mono',monospace;font-size:0.98rem;font-weight:700;margin:3px 0;color:var(--text);}
+.fb-zh{font-family:'Noto Serif TC',serif;font-size:0.85rem;color:var(--text2);margin-top:2px;}
+.fb-sent{font-size:0.82rem;color:var(--text2);margin-top:5px;line-height:1.65;font-style:italic;}
+.fb-sent-zh{font-size:0.78rem;color:var(--text3);margin-top:2px;font-family:'Noto Serif TC',serif;}
+
+/* SENTENCE BOX */
+.sent-box{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;
+  padding:1rem 1.1rem;margin-bottom:0.85rem;font-size:1.02rem;line-height:1.85;color:var(--text);}
+.blank{display:inline-block;min-width:85px;border-bottom:2px solid var(--pink);
+  margin:0 3px;text-align:center;color:var(--pinktext);font-weight:600;font-family:'DM Mono',monospace;}
+.sent-zh{font-size:0.79rem;color:var(--text3);margin-top:5px;font-family:'Noto Serif TC',serif;font-style:italic;}
+
+/* CHOICE */
+.choices{display:flex;flex-direction:column;gap:0.55rem;margin-top:0.9rem;}
+.choice{width:100%;padding:0.8rem 1.1rem;text-align:left;background:var(--surface2);
+  border:1.5px solid var(--border2);border-radius:12px;cursor:pointer;transition:all 0.18s;
+  font-family:'DM Sans','Noto Serif TC',sans-serif;font-size:0.9rem;color:var(--text);
+  display:flex;align-items:center;gap:11px;}
+.choice:hover:not(:disabled){background:var(--pink3);border-color:var(--pink);color:var(--pinktext);}
+.choice.c-ok{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);font-weight:600;}
+.choice.c-err{background:var(--err-bg);border-color:var(--err);color:var(--err);}
+.choice.c-rev{background:var(--ok-bg);border-color:var(--ok);color:var(--ok);}
+.choice:disabled{cursor:default;}
+.cltr{width:25px;height:25px;border-radius:50%;background:var(--bg3);display:flex;align-items:center;
+  justify-content:center;font-size:0.72rem;font-weight:700;flex-shrink:0;
+  font-family:'DM Mono',monospace;color:var(--text3);}
+
+/* FLASH CARD */
+.flash-card{background:var(--surface);border:1px solid var(--border2);border-radius:20px;
+  padding:1.8rem 1.6rem;box-shadow:var(--shadow2);animation:fadeUp 0.28s ease;min-height:280px;}
+.flash-en{font-family:'Playfair Display',serif;font-size:2.1rem;font-weight:700;
+  color:var(--text);line-height:1.2;margin-bottom:0.5rem;}
+.flash-ph{font-size:0.86rem;color:var(--text3);margin-bottom:0.6rem;font-family:'DM Mono',monospace;}
+.flash-zh{font-family:'Noto Serif TC',serif;font-size:1.35rem;color:var(--pinktext);margin-bottom:0.8rem;}
+.flash-sent{background:var(--bg2);border-radius:10px;padding:0.85rem 1rem;font-size:0.88rem;
+  line-height:1.75;color:var(--text2);border-left:3px solid var(--pink2);margin-bottom:0.4rem;}
+.flash-sent-zh{font-size:0.78rem;color:var(--text3);font-family:'Noto Serif TC',serif;margin-top:3px;font-style:italic;}
+.flash-prog{font-size:0.73rem;color:var(--text3);text-align:right;margin-bottom:0.4rem;}
+.mem-tip{background:var(--gold3);border:1px solid var(--border2);border-radius:9px;
+  padding:0.55rem 0.9rem;margin-top:0.6rem;font-size:0.78rem;color:var(--gold);
+  font-style:italic;font-family:'Noto Serif TC',serif;}
+.img-wrap{margin-top:0.75rem;}
+.img-hint{max-width:100%;max-height:155px;border-radius:11px;border:1px solid var(--border2);
+  object-fit:cover;display:none;margin:0 auto;width:100%;}
+.img-hint.loaded{display:block;}
+
+/* PROGRESS BAR */
+.pb-wrap{background:var(--bg3);border-radius:6px;height:5px;margin-bottom:0.9rem;overflow:hidden;}
+.pb{height:100%;border-radius:6px;background:linear-gradient(90deg,var(--pink),var(--gold2));transition:width 0.4s ease;}
+
+/* DAILY HEADER */
+.daily-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:1.1rem;flex-wrap:wrap;gap:0.5rem;}
+.daily-num{width:65px;padding:0.38rem 0.55rem;border:1.5px solid var(--border2);border-radius:8px;
+  font-family:'DM Mono',monospace;font-size:0.88rem;background:var(--surface);color:var(--text);text-align:center;outline:none;}
+.daily-num:focus{border-color:var(--pink);}
+
+/* LIBRARY */
+.lib-search{width:100%;padding:0.62rem 0.95rem;background:var(--surface);border:1.5px solid var(--border2);
+  border-radius:10px;color:var(--text);font-size:0.88rem;font-family:'DM Sans',sans-serif;
+  outline:none;margin-bottom:0.75rem;transition:border-color 0.2s;}
+.lib-search:focus{border-color:var(--pink);}
+.ftabs{display:flex;gap:0.4rem;margin-bottom:0.9rem;flex-wrap:wrap;}
+.ftab{padding:3px 11px;border-radius:20px;border:1px solid var(--border2);background:var(--surface);
+  color:var(--text3);font-size:0.7rem;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all 0.18s;}
+.ftab.active{background:var(--pink);color:#fff;border-color:var(--pink);}
+.tbl-wrap{max-height:55vh;overflow-y:auto;border-radius:12px;border:1px solid var(--border2);}
+.tbl{width:100%;border-collapse:collapse;}
+.tbl th{text-align:left;padding:0.55rem 0.75rem;font-size:0.66rem;color:var(--text3);text-transform:uppercase;
+  letter-spacing:0.06em;border-bottom:1px solid var(--border2);background:var(--bg2);position:sticky;top:0;font-family:'DM Sans',sans-serif;}
+.tbl td{padding:0.62rem 0.75rem;font-size:0.83rem;border-bottom:1px solid rgba(201,145,58,0.08);vertical-align:middle;}
+.tbl tr:hover td{background:var(--pink3);}
+.t-en{font-family:'DM Mono',monospace;color:var(--text);font-size:0.8rem;}
+.t-zh{color:var(--text2);font-family:'Noto Serif TC',serif;font-size:0.79rem;}
+.t-set{font-size:0.61rem;background:var(--gold3);color:var(--gold);border-radius:20px;padding:2px 7px;white-space:nowrap;}
+.sbadge{display:inline-flex;align-items:center;border-radius:20px;padding:2px 8px;font-size:0.63rem;font-weight:600;white-space:nowrap;}
+.s-new{background:var(--bg3);color:var(--text3);}
+.s-ok{background:var(--ok-bg);color:var(--ok);}
+.s-err{background:var(--err-bg);color:var(--err);}
+.s-master{background:var(--pink3);color:var(--pinktext);}
+.sum-bar{display:flex;gap:0.75rem;margin-bottom:1rem;flex-wrap:wrap;}
+.sum-item{display:flex;align-items:center;gap:4px;font-size:0.76rem;}
+.dot{width:8px;height:8px;border-radius:50%;}
+
+/* UPLOAD */
+.up-zone{border:2px dashed var(--border2);border-radius:16px;padding:2.2rem;text-align:center;
+  cursor:pointer;transition:all 0.2s;background:var(--surface);margin-bottom:1.1rem;}
+.up-zone:hover,.up-zone.drag{border-color:var(--pink);background:var(--pink3);}
+.up-zone h3{color:var(--pinktext);font-size:0.98rem;margin-bottom:0.4rem;font-family:'Playfair Display',serif;}
+.up-zone p{color:var(--text3);font-size:0.78rem;}
+.up-zone input{display:none;}
+.f-item{display:flex;justify-content:space-between;align-items:center;background:var(--surface2);
+  border-radius:10px;padding:0.65rem 0.95rem;margin-bottom:0.45rem;border:1px solid var(--border2);font-size:0.8rem;}
+.f-name{color:var(--pinktext);font-weight:600;}
+.f-meta{color:var(--text3);font-size:0.68rem;margin-top:1px;}
+.del-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:1rem;padding:0 4px;transition:color 0.15s;}
+.del-btn:hover{color:var(--err);}
+
+/* ADD WORD FORM */
+.add-form{background:var(--surface);border:1px solid var(--border2);border-radius:16px;
+  padding:1.3rem;margin-bottom:1.1rem;box-shadow:var(--shadow);}
+.f-row{display:flex;gap:0.75rem;margin-bottom:0.75rem;flex-wrap:wrap;}
+.f-grp{flex:1;min-width:140px;}
+.f-lbl{font-size:0.7rem;color:var(--text3);margin-bottom:3px;text-transform:uppercase;letter-spacing:0.05em;}
+.f-inp{width:100%;padding:0.58rem 0.85rem;background:var(--bg2);border:1.5px solid var(--border2);
+  border-radius:9px;color:var(--text);font-size:0.88rem;font-family:'DM Sans',sans-serif;outline:none;transition:border-color 0.2s;}
+.f-inp:focus{border-color:var(--pink);}
+
+/* INFO BOX */
+.info-box{background:var(--gold3);border:1px solid var(--border2);border-radius:10px;
+  padding:0.75rem 0.95rem;font-size:0.78rem;color:var(--gold);margin-bottom:0.9rem;}
+.info-box strong{color:var(--pinktext);}
+
+/* PREVIEW */
+.prev-wrap{max-height:175px;overflow-y:auto;border:1px solid var(--border2);border-radius:10px;}
+.prev-tbl{width:100%;border-collapse:collapse;}
+.prev-tbl th{padding:4px 9px;font-size:0.66rem;color:var(--text3);border-bottom:1px solid var(--border2);background:var(--bg2);font-family:'DM Sans',sans-serif;text-align:left;}
+.prev-tbl td{padding:4px 9px;font-size:0.76rem;border-bottom:1px solid rgba(201,145,58,0.07);}
+
+/* SECTION TITLE */
+.sec-title{font-size:0.7rem;color:var(--text3);text-transform:uppercase;letter-spacing:0.08em;margin-bottom:0.55rem;font-family:'DM Sans',sans-serif;}
+
+/* GAME RESULT */
+.g-result{text-align:center;padding:2rem 1rem;}
+.g-result h2{font-family:'Playfair Display',serif;font-size:1.75rem;color:var(--pinktext);margin-bottom:0.4rem;}
+.g-result p{color:var(--text3);font-size:0.86rem;margin-bottom:1.1rem;}
+.g-score{font-family:'DM Mono',monospace;font-size:2.8rem;font-weight:700;color:var(--pink);line-height:1;margin:0.4rem 0;}
+
+/* TOAST */
+.toast{position:fixed;bottom:1.8rem;left:50%;transform:translateX(-50%) translateY(70px);
+  background:var(--text);color:var(--bg);padding:0.6rem 1.3rem;border-radius:20px;
+  font-size:0.82rem;font-weight:500;z-index:1000;transition:transform 0.3s ease;
+  pointer-events:none;font-family:'DM Sans',sans-serif;box-shadow:var(--shadow2);}
+.toast.show{transform:translateX(-50%) translateY(0);}
+
+/* DICT RESULT */
+.dict-res{background:var(--bg2);border:1px solid var(--border2);border-radius:12px;padding:1rem;margin-top:0.5rem;}
+.dict-word{font-family:'Playfair Display',serif;font-size:1.25rem;font-weight:700;color:var(--text);}
+.dict-ph{font-family:'DM Mono',monospace;font-size:0.8rem;color:var(--text3);}
+.dict-pos{font-size:0.67rem;background:var(--pink3);color:var(--pinktext);border-radius:4px;padding:1px 6px;margin-right:5px;}
+.dict-def{font-size:0.83rem;color:var(--text);}
+.dict-ex{font-size:0.76rem;color:var(--text3);font-style:italic;margin-top:2px;}
+
+/* PWA INSTALL BANNER */
+.pwa-banner{display:none;position:fixed;bottom:0;left:0;right:0;z-index:999;
+  background:var(--surface);border-top:1px solid var(--border2);
+  padding:0.9rem 1.2rem calc(0.9rem + env(safe-area-inset-bottom));
+  box-shadow:0 -4px 20px rgba(45,31,45,0.12);
+  align-items:center;gap:0.8rem;flex-wrap:wrap;}
+.pwa-banner.show{display:flex;}
+.pwa-banner-text{flex:1;min-width:0;}
+.pwa-banner-text strong{display:block;font-size:0.85rem;color:var(--text);margin-bottom:1px;}
+.pwa-banner-text span{font-size:0.72rem;color:var(--text3);}
+.pwa-icon-preview{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,#e8a0be,#f4c6db);
+  display:flex;align-items:center;justify-content:center;font-size:1.2rem;flex-shrink:0;}
+/* Safe area for PWA */
+.app{padding-bottom:calc(4rem + env(safe-area-inset-bottom));}
+body{padding-bottom:env(safe-area-inset-bottom);}
+</style>
+</head>
+<body>
+<div class="app">
+
+<header>
+  <div class="jenny-tag">🐹 Jenny</div>
+  <div class="app-title">📖 英文單詞練習 ✏️</div>
+  <div class="app-subtitle">English Vocabulary Practice</div>
+</header>
+
+<div class="top-nav">
+  <button class="nav-tab active" data-screen="daily">📖 每日學習</button>
+  <button class="nav-tab" data-screen="practice">✍️ 練習</button>
+  <button class="nav-tab" data-screen="library">📚 單字庫</button>
+  <button class="nav-tab" data-screen="upload">📂 上傳</button>
+  <button class="nav-tab" data-screen="add">＋ 新增</button>
+</div>
+
+<!-- DAILY -->
+<div class="screen active" id="screen-daily">
+  <div class="card" style="margin-bottom:1rem">
+    <div class="sec-title">🔍 字典搜尋單字（Free Dictionary API）</div>
+    <div style="display:flex;gap:8px;margin-bottom:0.4rem">
+      <input class="inp" id="dict-input" placeholder="輸入英文單字搜尋定義…" autocomplete="off" autocorrect="off" spellcheck="false" style="flex:1">
+      <button class="btn btn-primary btn-sm" id="dict-btn">搜尋</button>
+    </div>
+    <div id="dict-area"></div>
+    <div style="font-size:0.69rem;color:var(--text3);margin-top:0.3rem">搜尋後可查看定義、發音，並加入你的單字庫</div>
+  </div>
+
+  <div class="card">
+    <div class="sec-title">每日學習（隨機抽取 · 不重複）</div>
+    <div class="daily-header">
+      <div style="display:flex;align-items:center;gap:8px">
+        <input class="daily-num" id="daily-count" type="number" min="1" value="20">
+        <span style="font-size:0.78rem;color:var(--text3)">個單字</span>
+        <button class="btn btn-sm btn-primary" id="start-daily-btn">開始學習</button>
+      </div>
+      <div id="daily-status" style="font-size:0.73rem;color:var(--text3)">選好數量後開始</div>
+    </div>
+    <div class="pb-wrap"><div class="pb" id="daily-pb" style="width:0%"></div></div>
+    <div id="daily-area"></div>
+  </div>
+</div>
+
+<!-- PRACTICE -->
+<div class="screen" id="screen-practice">
+  <div class="stats">
+    <div class="stat"><div class="stat-val" id="ps-score">0</div><div class="stat-lab">答對</div></div>
+    <div class="stat"><div class="stat-val" id="ps-total">0</div><div class="stat-lab">已答</div></div>
+    <div class="stat"><div class="stat-val" id="ps-streak">0</div><div class="stat-lab">連勝🌸</div></div>
+    <div class="stat"><div class="stat-val" id="ps-words">0</div><div class="stat-lab">總單字</div></div>
+  </div>
+  <div style="display:flex;gap:0.5rem;margin-bottom:1rem;flex-wrap:wrap" id="mode-bar">
+    <button class="btn btn-primary btn-sm" data-mode="spell-en" style="flex:1">🔊 聽→拼字</button>
+    <button class="btn btn-secondary btn-sm" data-mode="spell-zh" style="flex:1">🀄 中→拼字</button>
+    <button class="btn btn-secondary btn-sm" data-mode="fill" style="flex:1">✏️ 填空句</button>
+    <button class="btn btn-secondary btn-sm" data-mode="choice" style="flex:1">🎯 選擇題</button>
+  </div>
+  <div id="prac-area"></div>
+</div>
+
+<!-- LIBRARY -->
+<div class="screen" id="screen-library">
+  <div class="sum-bar" id="sum-bar"></div>
+  <input class="lib-search" id="lib-search" placeholder="搜尋英文或中文…" autocomplete="off">
+  <div class="ftabs">
+    <button class="ftab active" data-filter="all">全部</button>
+    <button class="ftab" data-filter="new">未測試</button>
+    <button class="ftab" data-filter="ok">答對過</button>
+    <button class="ftab" data-filter="err">答錯過</button>
+    <button class="ftab" data-filter="master">已掌握🌸</button>
+  </div>
+  <div class="tbl-wrap">
+    <table class="tbl">
+      <thead><tr><th>英文</th><th>中文</th><th>來源</th><th>狀態</th><th>✓/✗</th><th>▶</th></tr></thead>
+      <tbody id="lib-body"></tbody>
+    </table>
+  </div>
+</div>
+
+<!-- UPLOAD -->
+<div class="screen" id="screen-upload">
+  <div class="info-box">
+    <strong>支援格式：</strong>CSV、TXT、Word (.docx)、Excel (.xlsx)、PDF (.pdf)<br>
+    <strong>CSV/TXT：</strong>每行 <code>英文,中文</code>（如：survival,生存）<br>
+    Word / Excel / PDF 會自動辨識英文單字與中文翻譯後加入單字庫。
+  </div>
+  <div class="up-zone" id="up-zone">
+    <input type="file" id="file-inp" accept=".csv,.txt,.docx,.xlsx,.pdf" multiple>
+    <h3>📎 點擊或拖曳上傳</h3>
+    <p>CSV / TXT / Word / Excel / PDF</p>
+  </div>
+  <div id="parse-preview" style="display:none">
+    <div class="sec-title">預覽解析結果</div>
+    <div id="preview-content"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="confirm-up">✓ 確認加入單字庫</button>
+      <button class="btn btn-secondary" id="cancel-up">取消</button>
+    </div>
+  </div>
+  <div style="margin-top:1.1rem">
+    <div class="sec-title">已上傳檔案</div>
+    <div id="file-list"></div>
+  </div>
+</div>
+
+<!-- ADD -->
+<div class="screen" id="screen-add">
+  <div class="add-form">
+    <div class="sec-title">手動新增單字</div>
+    <div class="f-row">
+      <div class="f-grp">
+        <div class="f-lbl">英文單字 / 片語</div>
+        <input class="f-inp" id="add-en" placeholder="e.g. serendipity" autocomplete="off" autocorrect="off" spellcheck="false">
+      </div>
+      <div class="f-grp">
+        <div class="f-lbl">中文翻譯</div>
+        <input class="f-inp" id="add-zh" placeholder="e.g. 意外發現美好事物">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="add-btn">＋ 加入單字庫</button>
+    </div>
+    <div id="add-fb" style="margin-top:0.55rem;font-size:0.78rem;display:none"></div>
+  </div>
+  <div class="sec-title">最近新增</div>
+  <div id="recent-words"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+</div>
+
+<!-- PWA INSTALL BANNER -->
+<div class="pwa-banner" id="pwa-banner">
+  <div class="pwa-icon-preview">📖</div>
+  <div class="pwa-banner-text">
+    <strong>加到主畫面，像 App 一樣使用！</strong>
+    <span>離線也可練習，隨時開啟</span>
+  </div>
+  <button class="btn btn-primary btn-sm" id="pwa-install-btn">安裝</button>
+  <button onclick="document.getElementById('pwa-banner').classList.remove('show')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:1.1rem;padding:0 4px">✕</button>
+</div>
+
+<script>
+// ── BUILT-IN WORDS ──────────────────────────────────────────────────────────
+const BUILTIN=[
+  {set:"3月18日",en:"survival",zh:"生存"},{set:"3月18日",en:"frenzy mode",zh:"狂暴模式"},
+  {set:"3月18日",en:"camouflage",zh:"偽裝"},{set:"3月18日",en:"repel",zh:"驅趕"},
+  {set:"3月18日",en:"predator",zh:"捕食者"},{set:"3月18日",en:"despite",zh:"儘管"},
+  {set:"3月18日",en:"scavengers",zh:"食腐動物"},{set:"3月18日",en:"carcass",zh:"動物的殘骸"},
+  {set:"3月21日",en:"sophisticated",zh:"精明老練"},{set:"3月21日",en:"methodical",zh:"有條不紊"},
+  {set:"3月21日",en:"swirl",zh:"攪拌"},{set:"3月21日",en:"deja vu",zh:"似曾相識的感覺"},
+  {set:"3月21日",en:"strewn",zh:"散落的"},{set:"3月21日",en:"vividly",zh:"生動地"},
+  {set:"3月23日",en:"scum",zh:"人渣"},{set:"3月23日",en:"fictional",zh:"虛構的"},
+  {set:"3月23日",en:"scrape",zh:"刮掉"},{set:"3月23日",en:"exclusive",zh:"專屬"},
+  {set:"3月23日",en:"reflection",zh:"反思"},{set:"3月23日",en:"ambition",zh:"野心"},
+  {set:"3月23日",en:"nutty",zh:"瘋狂的"},{set:"3月26日",en:"high bar",zh:"高標準"},
+  {set:"3月26日",en:"identical",zh:"一模一樣的"},{set:"3月26日",en:"gnarly",zh:"瘋狂厲害"},
+  {set:"3月26日",en:"bumpkin",zh:"鄉巴佬"},{set:"3月26日",en:"perk",zh:"福利"},
+  {set:"3月26日",en:"blur",zh:"模糊"},{set:"3月26日",en:"peddle",zh:"兜售"},
+  {set:"3月26日",en:"make amends",zh:"彌補"},{set:"3月26日",en:"flavorful",zh:"味道豐富"},
+  {set:"3月26日",en:"golden ticket",zh:"難得的機會"},{set:"3月26日",en:"hypocritical",zh:"偽善"},
+  {set:"3月26日",en:"flourish",zh:"興旺繁榮"},{set:"3月26日",en:"fragile",zh:"脆弱"},
+  {set:"3月26日",en:"expertise",zh:"專業知識"},{set:"4月1日",en:"hidden gem",zh:"秘境珍藏"},
+  {set:"4月1日",en:"sweet tooth",zh:"喜愛甜食"},{set:"4月1日",en:"authentic",zh:"真實的"},
+  {set:"4月1日",en:"postponed",zh:"延期"},
+];
+
+// Built-in fill-in sentences (answer replaced by ____)
+const SENTS={
+  "survival":[{en:"Without food and water, a person's chance of ____ drops dramatically.",zh:"沒有食物和水，一個人存活的機會急劇下降。"},{en:"The documentary followed animals fighting for ____ in the Arctic.",zh:"紀錄片追蹤了動物在北極為生存而戰。"}],
+  "camouflage":[{en:"The insect uses ____ to hide from predators on tree bark.",zh:"這隻昆蟲用偽裝在樹皮上躲避天敵。"},{en:"Soldiers wear ____ gear to blend into their environment.",zh:"士兵穿偽裝裝備融入環境。"}],
+  "repel":[{en:"Certain herbs can ____ insects without using chemicals.",zh:"某些草藥可以不用化學品就驅趕昆蟲。"},{en:"Like poles of magnets ____ each other.",zh:"磁鐵的同極會互相排斥。"}],
+  "predator":[{en:"The wolf is the top ____ in this forest ecosystem.",zh:"狼是這個森林生態系統的頂級捕食者。"},{en:"Without a natural ____, the rabbit population exploded.",zh:"沒有天然捕食者，兔子數量急劇增加。"}],
+  "scavengers":[{en:"Vultures and hyenas are both ____ that feed on carcasses.",zh:"禿鷹和鬣狗都是以屍體為食的食腐動物。"},{en:"In nature, ____ prevent the spread of disease by cleaning up remains.",zh:"在自然界中，食腐動物通過清理屍骸防止疾病傳播。"}],
+  "despite":[{en:"____ training every day, she still didn't pass the exam.",zh:"儘管每天訓練，她仍然沒有通過考試。"},{en:"He kept smiling ____ all the difficulties he faced.",zh:"儘管面對重重困難，他仍然保持微笑。"}],
+  "carcass":[{en:"The lions left the ____ for smaller scavengers to finish.",zh:"獅子把屍骸留給較小的食腐動物。"},{en:"Researchers studied the whale ____ to understand ocean ecosystems.",zh:"研究人員研究鯨魚屍骸以了解海洋生態系統。"}],
+  "sophisticated":[{en:"Her ____ argument left the audience completely convinced.",zh:"她精明的論點讓觀眾完全信服。"},{en:"The lab uses ____ equipment to detect microscopic changes.",zh:"實驗室使用精密設備檢測微小變化。"}],
+  "methodical":[{en:"He took a ____ approach, testing each variable one at a time.",zh:"他採取有條不紊的方法，每次測試一個變量。"},{en:"A ____ search of the house eventually found the missing key.",zh:"對房子進行有系統的搜索最終找到了失蹤的鑰匙。"}],
+  "swirl":[{en:"She watched the autumn leaves ____ in the wind.",zh:"她看著秋葉在風中旋轉。"},{en:"Add the honey and gently ____ it into the tea.",zh:"加入蜂蜜，輕輕攪入茶中。"}],
+  "deja vu":[{en:"Walking into that café gave me a strong sense of ____.",zh:"走進那家咖啡館給了我一種強烈的似曾相識感。"},{en:"The ____ hit her when she heard that familiar song.",zh:"當她聽到那首熟悉的歌曲時，似曾相識的感覺湧現了。"}],
+  "strewn":[{en:"The beach was ____ with shells after the storm.",zh:"暴風雨後，海灘上散落著貝殼。"},{en:"Books and papers were ____ all over the floor.",zh:"書本和文件散落在整個地板上。"}],
+  "vividly":[{en:"She ____ described the accident as if she had seen it herself.",zh:"她生動地描述了那次意外，就好像她親眼所見。"},{en:"He could ____ remember the smell of the ocean from his childhood.",zh:"他能清晰地記起童年時海洋的味道。"}],
+  "scum":[{en:"The villain was described as the ____ of society.",zh:"這個壞人被描述為社會的人渣。"},{en:"She couldn't believe she had trusted someone who turned out to be such ____.",zh:"她無法相信自己曾信任這樣一個人渣。"}],
+  "fictional":[{en:"The events in that film are entirely ____ and not based on history.",zh:"那部電影中的事件完全是虛構的，並非基於歷史。"},{en:"She loved losing herself in ____ worlds with magic and dragons.",zh:"她喜歡沉浸在有魔法和龍的虛構世界中。"}],
+  "scrape":[{en:"She used a spatula to ____ the burnt cheese off the pan.",zh:"她用鏟子刮去鍋上的燒焦起司。"},{en:"He managed to ____ together just enough money for the train ticket.",zh:"他設法湊到了剛好足夠買火車票的錢。"}],
+  "exclusive":[{en:"The hotel offers ____ access to a private beach.",zh:"這家酒店提供專屬私人海灘的通道。"},{en:"Membership at this club is ____ and requires an invitation.",zh:"這個俱樂部的會員資格是專屬的，需要邀請。"}],
+  "reflection":[{en:"After the project ended, the team spent time in ____ about what worked.",zh:"項目結束後，團隊花時間反思哪些方法有效。"},{en:"Journaling is a powerful tool for ____ and self-awareness.",zh:"寫日記是反思和自我認知的有力工具。"}],
+  "ambition":[{en:"Her ____ to become a pilot drove her to study hard every day.",zh:"她成為飛行員的野心驅使她每天努力學習。"},{en:"Without ____, even talented people rarely reach their full potential.",zh:"沒有野心，即使有才華的人也很少能發揮全部潛力。"}],
+  "nutty":[{en:"His ____ plan to swim across the lake actually succeeded.",zh:"他游過湖泊的瘋狂計劃竟然成功了。"},{en:"Everyone thought the idea was ____ until it became a million-dollar business.",zh:"每個人都認為這個想法很瘋狂，直到它成為百萬美元的生意。"}],
+  "high bar":[{en:"The champion set a ____ that competitors found almost impossible to match.",zh:"冠軍設定了一個競爭者幾乎無法匹敵的高標準。"},{en:"Her teacher always held a ____ for quality, which pushed everyone to improve.",zh:"她的老師對質量始終保持高標準，這促使每個人都進步了。"}],
+  "identical":[{en:"The two products looked ____, but one cost twice as much.",zh:"這兩種產品看起來一模一樣，但一種貴了兩倍。"},{en:"The twins gave ____ answers even though they were in separate rooms.",zh:"即使在不同的房間裡，這對雙胞胎也給出了相同的答案。"}],
+  "gnarly":[{en:"That was the most ____ trick I've ever seen anyone land on a skateboard.",zh:"那是我見過有人在滑板上完成的最瘋狂的技巧。"},{en:"The situation got seriously ____ when three people started arguing at once.",zh:"當三個人同時開始爭論時，情況變得非常混亂。"}],
+  "bumpkin":[{en:"He felt like a complete ____ at the fancy city gala.",zh:"他在豪華的城市晚會上感覺自己完全是個鄉巴佬。"},{en:"Despite being called a ____, she went on to lead a global company.",zh:"儘管被稱為鄉巴佬，她後來領導了一家全球公司。"}],
+  "perk":[{en:"A great ____ of working there was the free lunch every Friday.",zh:"在那裡工作的一個很棒的福利是每週五免費午餐。"},{en:"Free parking is a small but welcome ____ for the office staff.",zh:"免費停車是辦公室員工一個小但受歡迎的福利。"}],
+  "blur":[{en:"The whole month felt like a ____ after she started her new job.",zh:"她開始新工作後，整個月感覺像一片模糊。"},{en:"The speeding car passed in a ____ of red.",zh:"那輛超速的車以一道紅色的模糊閃過。"}],
+  "peddle":[{en:"He would ____ handmade crafts at the weekend market every Sunday.",zh:"他每個週日都會在週末市場兜售手工藝品。"},{en:"She was caught trying to ____ fake designer bags at the mall.",zh:"她被抓到試圖在商場兜售假名牌包。"}],
+  "make amends":[{en:"After the argument, he called his friend to ____.",zh:"爭吵後，他打電話給朋友彌補。"},{en:"The company tried to ____ by offering refunds to all affected customers.",zh:"公司試圖通過向所有受影響的客戶退款來彌補。"}],
+  "flavorful":[{en:"She added fresh basil to make the pasta more ____.",zh:"她加入新鮮羅勒使意大利麵更加美味豐富。"},{en:"The soup became deeply ____ after simmering for two hours.",zh:"湯燉了兩小時後變得非常美味。"}],
+  "golden ticket":[{en:"Getting accepted into that program was her ____ to a new career.",zh:"被那個計劃錄取是她進入新職業的難得機會。"},{en:"For many athletes, the scholarship was their ____ to a better life.",zh:"對許多運動員來說，獎學金是他們過上更好生活的難得機會。"}],
+  "hypocritical":[{en:"It felt ____ to tell others to be honest while hiding the truth yourself.",zh:"一邊隱瞞真相，一邊告訴別人要誠實，感覺很偽善。"},{en:"His ____ attitude made his team lose respect for him.",zh:"他的偽善態度讓他的團隊失去了對他的尊重。"}],
+  "flourish":[{en:"The small café began to ____ once they changed their menu.",zh:"這家小咖啡館更換菜單後開始蓬勃發展。"},{en:"Children ____ when they feel safe, seen, and encouraged.",zh:"當孩子感到安全、被看見和被鼓勵時，他們才能茁壯成長。"}],
+  "fragile":[{en:"Their new friendship felt ____ and easily broken by misunderstanding.",zh:"他們的新友誼感覺很脆弱，容易因誤解而破裂。"},{en:"Handle this package carefully — the contents are extremely ____.",zh:"小心處理這個包裹——裡面的東西極其脆弱。"}],
+  "expertise":[{en:"She was hired for her ____ in cybersecurity and data protection.",zh:"她因網絡安全和數據保護方面的專業知識而被聘用。"},{en:"The renovation required ____ in both plumbing and electrical work.",zh:"這次翻新需要水管和電氣工程兩方面的專業知識。"}],
+  "hidden gem":[{en:"That tiny restaurant off the main street is a real ____ in this city.",zh:"那條主街旁邊的小餐廳是這座城市真正的秘境珍藏。"},{en:"Most visitors walk past this ____ — a beautiful garden tucked behind the museum.",zh:"大多數遊客都會走過這個秘境——博物館後面一個美麗的花園。"}],
+  "sweet tooth":[{en:"Her ____ meant she always saved room for dessert, no matter how full.",zh:"她對甜食的喜愛意味著無論多飽，她總是為甜點留空間。"},{en:"He blamed his ____ for the three pieces of cake he had eaten.",zh:"他把自己吃了三塊蛋糕歸咎於自己愛吃甜食。"}],
+  "authentic":[{en:"She wanted an ____ cultural experience, not a staged tourist show.",zh:"她想要真實的文化體驗，而不是為遊客準備的表演。"},{en:"Being ____ and honest about your feelings builds stronger relationships.",zh:"對自己的感受真誠和誠實能建立更強的關係。"}],
+  "postponed":[{en:"The outdoor event was ____ because of the heavy rain forecast.",zh:"由於預報有大雨，戶外活動被延期了。"},{en:"The meeting was ____ to next week at the manager's request.",zh:"應經理要求，會議延期至下週。"}],
+};
+
+const MEM_TIPS={
+  "survival":"✦ 諧音「沙路瓦」→ 在沙漠走路求生",
+  "camouflage":"✦ cam-ou-flage → 相機偽裝成葉子",
+  "predator":"✦ pre（前面）+ dator → 埋伏在獵物前方的獵手",
+  "sophisticated":"✦ 聯想「老道城市人」總是精明老練",
+  "methodical":"✦ method（方法）+ ical → 很有方法的人",
+  "deja vu":"✦ 法文：déjà（已經）+ vu（看見）= 好像見過！",
+  "hypocritical":"✦ hypo（假）+ critical → 批評別人但自己也一樣",
+  "flourish":"✦ 聯想花（flower）盛開 → 繁榮興旺",
+  "fragile":"✦ 想像包裹上的「FRAGILE 易碎」貼紙",
+  "golden ticket":"✦ 威利旺卡金色門票 → 千載難逢的機會",
+  "hidden gem":"✦ 藏起來的寶石 → 不為人知的秘境",
+  "peddle":"✦ pedal（踏板）→ 騎腳踏車兜售的小販",
+};
+
+// ── STORAGE ─────────────────────────────────────────────────────────────────
+const SW='jv_words4',SF='jv_files4',SS='jv_stats4',SD='jv_daily4';
+const ldW=()=>{try{return JSON.parse(localStorage.getItem(SW))||[];}catch{return[];}};
+const svW=a=>localStorage.setItem(SW,JSON.stringify(a));
+const ldF=()=>{try{return JSON.parse(localStorage.getItem(SF))||[];}catch{return[];}};
+const svF=a=>localStorage.setItem(SF,JSON.stringify(a));
+const ldS=()=>{try{return JSON.parse(localStorage.getItem(SS))||{};}catch{return{};}};
+const svS=o=>localStorage.setItem(SS,JSON.stringify(o));
+const ldD=()=>{try{return JSON.parse(localStorage.getItem(SD))||{date:'',used:[]};}catch{return{date:'',used:[]};}};
+const svD=o=>localStorage.setItem(SD,JSON.stringify(o));
+
+function initStore(){
+  let w=ldW();
+  const keys=new Set(w.map(x=>x.en.toLowerCase()+'|'+x.set));
+  let added=false;
+  BUILTIN.forEach(x=>{const k=x.en.toLowerCase()+'|'+x.set;if(!keys.has(k)){w.push({...x,source:'builtin',addedAt:Date.now()});added=true;}});
+  if(added)svW(w);
+  return w;
+}
+
+let AW=initStore(), WS=ldS(), UF=ldF();
+const stKey=w=>w.en.toLowerCase()+'|'+w.set;
+const getStat=w=>WS[stKey(w)]||{c:0,w:0,lastSeen:0,interval:1,ef:2.5};
+
+// SM-2 SRS
+function updateSRS(word,correct){
+  const k=stKey(word);
+  if(!WS[k])WS[k]={c:0,w:0,lastSeen:0,interval:1,ef:2.5};
+  const s=WS[k];s.lastSeen=Date.now();
+  if(correct){s.c++;s.ef=Math.max(1.3,s.ef+0.1);s.interval=Math.round(s.interval*s.ef);}
+  else{s.w++;s.interval=1;s.ef=Math.max(1.3,s.ef-0.2);}
+  svS(WS);
+}
+function getStatus(w){
+  const s=getStat(w);
+  if(!s.c&&!s.w)return'new';
+  if(s.c>=5&&s.c>s.w*3)return'master';
+  if(s.c>s.w)return'ok';
+  return'err';
+}
+function srsScore(w){
+  const s=getStat(w);
+  const days=(Date.now()-s.lastSeen)/86400000;
+  return -(days-s.interval)-s.w*3;
+}
+
+// ── UTILS ────────────────────────────────────────────────────────────────────
+const shuf=a=>{const b=[...a];for(let i=b.length-1;i>0;i--){const j=0|Math.random()*(i+1);[b[i],b[j]]=[b[j],b[i]];}return b;};
+const toast=m=>{const t=document.getElementById('toast');t.textContent=m;t.classList.add('show');setTimeout(()=>t.classList.remove('show'),2200);};
+function beep(ok){
+  try{const ac=new(window.AudioContext||window.webkitAudioContext)();
+    const o=ac.createOscillator(),g=ac.createGain();o.connect(g);g.connect(ac.destination);
+    g.gain.setValueAtTime(0.12,ac.currentTime);g.gain.exponentialRampToValueAtTime(0.001,ac.currentTime+0.4);
+    o.frequency.setValueAtTime(ok?660:220,ac.currentTime);o.frequency.setValueAtTime(ok?880:180,ac.currentTime+0.12);
+    o.start(ac.currentTime);o.stop(ac.currentTime+0.4);}catch(e){}
+}
+// speak only on explicit user action — never auto-play
+function sp(text,lang='en-US',rate=0.85){
+  if(!window.speechSynthesis)return;
+  window.speechSynthesis.cancel();
+  const u=new SpeechSynthesisUtterance(text);u.lang=lang;u.rate=rate;
+  window.speechSynthesis.speak(u);
+}
+
+// Get sentences for a word (built-in or generate from API example)
+function getSents(en){
+  const k=en.toLowerCase();
+  if(SENTS[k])return SENTS[k];
+  // Check if word has api-stored example
+  const w=AW.find(x=>x.en.toLowerCase()===k);
+  if(w&&w.example)return[{en:w.example.replace(new RegExp(en,'gi'),'____'),zh:w.exampleZh||''}];
+  return null;
+}
+
+// ── NAV ──────────────────────────────────────────────────────────────────────
+document.querySelectorAll('.nav-tab').forEach(t=>{
+  t.onclick=()=>{
+    document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+    document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+    t.classList.add('active');
+    const s=document.getElementById('screen-'+t.dataset.screen);
+    if(s)s.classList.add('active');
+    if(t.dataset.screen==='library')renderLib();
+    if(t.dataset.screen==='upload')renderFileList();
+    if(t.dataset.screen==='add')renderRecent();
+    if(t.dataset.screen==='practice'){buildPQ();renderPrac();}
+  };
+});
+
+// ── CLAUDE API HELPER ───────────────────────────────────────────────────────
+// This runs inside claude.ai Artifacts environment which auto-proxies Anthropic API calls
+async function callClaude(prompt, maxTokens=600){
+  const r=await fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'anthropic-dangerous-direct-browser-access':'true'
+    },
+    body:JSON.stringify({
+      model:'claude-sonnet-4-20250514',
+      max_tokens:maxTokens,
+      messages:[{role:'user',content:prompt}]
+    })
+  });
+  if(!r.ok){
+    const errText=await r.text().catch(()=>'');
+    throw new Error(`API ${r.status}: ${errText.slice(0,100)}`);
+  }
+  const d=await r.json();
+  return d.content?.[0]?.text||'';
+}
+
+// ── TRANSLATE via Claude API ─────────────────────────────────────────────────
+const _zhCache={};
+async function translateToZh(text){
+  if(!text||!text.trim())return'';
+  const key=text.slice(0,80);
+  if(_zhCache[key])return _zhCache[key];
+  try{
+    const zh=await callClaude(`Translate to Traditional Chinese (繁體中文). Reply with ONLY the Chinese translation, nothing else.\n\nEnglish: ${text}`,80);
+    if(zh)_zhCache[key]=zh;
+    return zh;
+  }catch{return'';}
+}
+
+// ── DICTIONARY SEARCH — Claude-powered, no external API ──────────────────────
+document.getElementById('dict-btn').onclick=()=>runDictSearch();
+document.getElementById('dict-input').addEventListener('keydown',e=>{if(e.key==='Enter')runDictSearch();});
+
+async function runDictSearch(){
+  const word=document.getElementById('dict-input').value.trim().toLowerCase();
+  if(!word)return;
+  const area=document.getElementById('dict-area');
+  area.innerHTML=`<div style="font-size:0.8rem;color:var(--text3);padding:0.5rem 0">🔍 搜尋「${word}」中…</div>`;
+  try{
+    const raw=await callClaude(
+      `Give a dictionary entry for the English word "${word}". Reply ONLY as JSON with this exact shape (no markdown, no extra text):\n{"word":"${word}","phonetic":"/fəˈnɛtɪk/","pos":"noun","def":"the English definition here","zh":"繁體中文翻譯","example":"An example sentence using ${word}."}`,
+      300
+    );
+    let entry;
+    try{entry=JSON.parse(raw.replace(/```json|```/g,'').trim());}
+    catch{
+      // Try extracting JSON substring
+      const m=raw.match(/\{[\s\S]*\}/);
+      if(m)entry=JSON.parse(m[0]);else throw new Error('parse fail');
+    }
+    area.innerHTML=`<div class="dict-res">
+      <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:0.65rem">
+        <span class="dict-word">${entry.word||word}</span>
+        ${entry.phonetic?`<span class="dict-ph">${entry.phonetic}</span>`:''}
+        <button class="sp-btn" onclick="sp('${(entry.word||word).replace(/'/g,"\\'")}','en-US')" style="margin:0;padding:3px 10px;font-size:0.7rem">▶ 聽發音</button>
+        <a href="https://dictionary.cambridge.org/zht/%E8%A9%9E%E5%85%B8/%E8%8B%B1%E8%AA%9E/${encodeURIComponent(word)}" target="_blank" style="margin-left:auto;font-size:0.7rem;color:var(--pinktext)">劍橋↗</a>
+      </div>
+      <div style="margin-bottom:0.5rem">
+        <span class="dict-pos">${entry.pos||'n.'}</span>
+        <span class="dict-def">${entry.def||''}</span>
+        ${entry.zh?`<div style="font-size:0.82rem;color:var(--pinktext);font-family:'Noto Serif TC',serif;margin-top:3px">➜ ${entry.zh}</div>`:''}
+        ${entry.example?`<div class="dict-ex">"${entry.example}"</div>`:''}
+      </div>
+      <div style="padding-top:0.7rem;border-top:1px solid var(--border2)">
+        <div style="font-size:0.72rem;color:var(--text3);margin-bottom:4px">中文翻譯（可修改）：</div>
+        <div style="display:flex;gap:7px;flex-wrap:wrap">
+          <input class="inp" id="dict-zh" value="${(entry.zh||'').replace(/"/g,'&quot;')}" placeholder="中文翻譯" style="flex:1;min-width:130px;font-family:'Noto Serif TC',serif">
+          <button class="btn btn-primary btn-sm" onclick="addFromDict('${(entry.word||word).replace(/'/g,"\\'")}')">＋ 加入</button>
+        </div>
+      </div>
+    </div>`;
+  }catch(err){
+    area.innerHTML=`<div class="dict-res">
+      <div style="font-size:0.83rem;color:var(--err);margin-bottom:0.5rem">搜尋失敗（${err.message||'網路問題'}）</div>
+      <div style="font-size:0.78rem;color:var(--text3);margin-bottom:0.7rem">請確認網路連線，或前往劍橋字典：</div>
+      <a href="https://dictionary.cambridge.org/zht/%E8%A9%9E%E5%85%B8/%E8%8B%B1%E8%AA%9E/${encodeURIComponent(word)}" target="_blank" style="display:inline-flex;align-items:center;gap:5px;padding:5px 12px;background:var(--pink3);border:1px solid var(--border);border-radius:8px;color:var(--pinktext);font-size:0.8rem;text-decoration:none;font-weight:500">📖 查看「${word}」↗</a>
+      <div style="margin-top:0.8rem"><div style="font-size:0.72rem;color:var(--text3);margin-bottom:4px">手動輸入中文翻譯加入單字庫：</div>
+      <div style="display:flex;gap:7px;flex-wrap:wrap">
+        <input class="inp" id="dict-zh" placeholder="中文翻譯" style="flex:1;min-width:130px">
+        <button class="btn btn-primary btn-sm" onclick="addFromDict('${word}')">＋ 加入</button>
+      </div></div>
+    </div>`;
+  }
+}
+
+window.addFromDict=function(en){
+  const zhEl=document.getElementById('dict-zh');const zh=zhEl?zhEl.value.trim():'';
+  if(!en)return;
+  let words=ldW();
+  if(words.find(x=>x.en.toLowerCase()===en.toLowerCase())){toast('⚠️ 這個單字已存在');return;}
+  words.push({en:en.toLowerCase(),zh,set:'字典查詢',source:'dict',addedAt:Date.now()});
+  svW(words);AW=words;toast(`「${en}」已加入單字庫 🌸`);
+  document.getElementById('dict-input').value='';document.getElementById('dict-area').innerHTML='';
+  document.getElementById('ps-words').textContent=AW.length;
+};
+
+// ── DAILY LEARN — 100% Claude-generated, no external API ─────────────────────
+// Large diverse word pool
+const WORD_POOL=[
+  'serendipity','ephemeral','melancholy','resilience','eloquent','ambiguous','benevolent',
+  'candid','diligent','empathy','fervent','gregarious','humble','intricate','jovial',
+  'keen','lucid','meticulous','nuance','obscure','persevere','quirky','rigorous',
+  'sincere','tenacious','ubiquitous','vivid','whimsical','zealous','abundant',
+  'brevity','cognizant','daunting','eccentric','facade','grit','hindsight','imminent',
+  'juxtapose','knack','leverage','mundane','nonchalant','optimistic','pragmatic',
+  'quintessential','relentless','stoic','turbulent','uncanny','voracious','wistful',
+  'yearning','adept','bliss','complacent','defiant','elusive','fickle','gracious',
+  'hapless','insightful','jubilant','laborious','myriad','nefarious','opulent',
+  'pensive','raucous','serene','tranquil','unprecedented','vehement','wary',
+  'astute','baffled','capricious','deft','empathetic','gloomy','haphazard',
+  'impromptu','jaded','kindhearted','lethargic','meager','notorious','oblivious',
+  'peculiar','reckless','shrewd','tactful','versatile','withdrawn','ardent',
+  'bewildered','concise','distraught','exuberant','frugal','gallant','harrowing',
+  'impulsive','jarring','laudable','novice','ostentatious','placid','somber',
+  'tenuous','unruly','vigilant','zenith','allure','bravado','charisma','debacle',
+  'enigmatic','flustered','garrulous','hilarious','idyllic','jubilee','kaleidoscope',
+  'languid','mesmerizing','nomadic','ominous','poignant','quaint','resilient',
+  'sanguine','timid','unwavering','venerable','whimsical','xenial','yearlong','zeal',
+  'audacious','boisterous','cumbersome','daunting','ethereal','flamboyant','gullible',
+  'haughty','idiosyncrasy','jovial','laconic','magnanimous','nonchalant','obsequious',
+  'pompous','querulous','reticent','sycophant','tumultuous','unctuous','vacuous',
+];
+
+let dailyQueue=[], dailyIdx=0, dailyTotal=0, dailyPhase='learn', dailyLearned=[];
+let dailyWrongSet=new Set();
+
+document.getElementById('start-daily-btn').onclick=()=>{
+  const n=parseInt(document.getElementById('daily-count').value)||20;
+  startDaily(n);
+};
+
+async function startDaily(n){
+  AW=ldW();
+  const area=document.getElementById('daily-area');
+  const pb=document.getElementById('daily-pb');
+
+  area.innerHTML=`<div class="card" style="text-align:center;padding:1.8rem 1rem">
+    <div style="font-size:1.5rem;margin-bottom:0.6rem">🌸</div>
+    <div style="font-size:0.88rem;color:var(--text2);font-weight:500;margin-bottom:0.5rem" id="load-msg">Claude AI 正在生成今日單字…</div>
+    <div style="font-size:0.75rem;color:var(--text3);margin-bottom:1rem" id="load-sub">包含中文翻譯、例句、發音，請稍候約10秒</div>
+    <div style="background:var(--bg3);border-radius:6px;height:6px;overflow:hidden;max-width:300px;margin:0 auto">
+      <div id="load-bar" style="height:100%;background:linear-gradient(90deg,var(--pink),var(--gold2));border-radius:6px;width:5%;transition:width 0.5s ease"></div>
+    </div>
+  </div>`;
+  pb.style.width='0%';
+  document.getElementById('daily-status').textContent='Claude AI 生成中…';
+
+  const today=new Date().toISOString().slice(0,10);
+  let dailyState=ldD();
+  if(dailyState.date!==today)dailyState={date:today,used:[]};
+
+  // Pick words not used today
+  const remaining=shuf(WORD_POOL.filter(w=>!dailyState.used.includes(w)));
+  const chosen=remaining.slice(0,n);
+  dailyState.used.push(...chosen);
+  svD(dailyState);
+
+  const setBar=p=>{const el=document.getElementById('load-bar');if(el)el.style.width=p+'%';};
+  const setMsg=m=>{const el=document.getElementById('load-msg');if(el)el.textContent=m;};
+
+  setBar(15);
+
+  // Use Claude to generate ALL word data in ONE call — fast, no CORS issues
+  const prompt=`Generate English vocabulary flashcard data for these ${n} words: ${chosen.join(', ')}.
+
+Reply ONLY with a JSON array, no markdown, no extra text. Each item must follow this exact structure:
+[{"en":"word","phonetic":"/fəˈnɛtɪk/","pos":"noun","def":"brief English definition (max 15 words)","zh":"繁體中文翻譯（簡短）","example":"A natural sentence using the word with ____ replacing it.","exZh":"該例句的繁體中文翻譯"},...]
+
+Rules:
+- Keep def under 15 words
+- zh must be Traditional Chinese (繁體中文), 2-6 characters
+- example MUST contain ____ in place of the word
+- exZh is the Chinese translation of the full example sentence
+- Return exactly ${n} items in the array`;
+
+  try{
+    setMsg('Claude AI 生成單字資料中…');setBar(25);
+    const raw=await callClaude(prompt, n*120+200);
+    setBar(80);setMsg('解析資料中…');
+
+    let arr;
+    try{
+      const cleaned=raw.replace(/```json|```/g,'').trim();
+      arr=JSON.parse(cleaned);
+    }catch{
+      const m=raw.match(/\[[\s\S]*\]/);
+      if(m)arr=JSON.parse(m[0]);else throw new Error('JSON parse failed');
+    }
+
+    if(!Array.isArray(arr)||!arr.length)throw new Error('empty result');
+    setBar(95);
+
+    dailyQueue=arr.map(w=>({
+      en:(w.en||'').toLowerCase(),
+      zh:w.zh||'',
+      set:'每日學習',
+      source:'daily',
+      phonetic:w.phonetic||'',
+      audio:'',
+      def:w.def||'',
+      defZh:w.zh||'',
+      defPos:w.pos||'',
+      example:w.example||'',
+      exampleZh:w.exZh||'',
+      addedAt:Date.now(),
+      _temp:true,
+      _pos:w.pos||'',
+    }));
+
+    // Dedup against existing library
+    const existKeys=new Set(AW.map(w=>w.en.toLowerCase()));
+    dailyQueue.forEach(w=>{if(existKeys.has(w.en))delete w._temp;});
+
+    setBar(100);
+    dailyTotal=dailyQueue.length;
+    dailyIdx=0;dailyPhase='learn';dailyLearned=[];dailyWrongSet=new Set();
+    renderDailyCard();
+
+  }catch(err){
+    area.innerHTML=`<div class="card" style="text-align:center;padding:1.5rem">
+      <div style="font-size:1.5rem;margin-bottom:0.6rem">😔</div>
+      <div style="font-size:0.88rem;color:var(--err);margin-bottom:0.4rem;font-weight:500">載入失敗</div>
+      <div style="font-size:0.78rem;color:var(--text3);margin-bottom:1rem">請確認網路連線後重試（${err.message||'未知錯誤'}）</div>
+      <button class="btn btn-primary btn-sm" onclick="document.getElementById('start-daily-btn').click()">🔁 重試</button>
+    </div>`;
+    pb.style.width='0%';
+    document.getElementById('daily-status').textContent='載入失敗';
+  }
+}
+
+
+function renderDailyCard(){
+  const area=document.getElementById('daily-area');
+  if(dailyPhase==='learn'){
+    if(dailyIdx>=dailyQueue.length){
+      dailyPhase='quiz-today';dailyLearned=[...dailyQueue];dailyIdx=0;
+      renderDailyQuiz();return;
+    }
+    const w=dailyQueue[dailyIdx];
+    document.getElementById('daily-pb').style.width=Math.round(dailyIdx/dailyTotal*33)+'%';
+    document.getElementById('daily-status').textContent=`學習 ${dailyIdx+1}/${dailyTotal}`;
+    // Use Claude-generated example or built-in
+    const s=w.example?{en:w.example,zh:w.exampleZh||''}:(getSents(w.en)?getSents(w.en)[0]:{en:'',zh:''});
+    const memTip=MEM_TIPS[w.en.toLowerCase()]||'';
+    // Build definition HTML
+    const defHTML=w.def?`<div style="background:var(--bg2);border-radius:9px;padding:0.7rem 0.9rem;border:1px solid var(--border2);margin-bottom:0.5rem">
+      <div style="margin-bottom:0.4rem">
+        <span class="dict-pos">${w.defPos||w._pos||'n.'}</span>
+        <span style="font-size:0.82rem;color:var(--text)">${w.def}</span>
+        ${w.defZh||w.zh?`<div style="font-size:0.77rem;color:var(--pinktext);font-family:'Noto Serif TC',serif;margin-top:1px">➜ ${w.defZh||w.zh}</div>`:''}
+      </div>
+    </div>`:'';
+    area.innerHTML='';
+    const fc=document.createElement('div');fc.className='flash-card';
+    const ph=w.phonetic||'';
+    fc.innerHTML=`<div>
+      <div style="display:flex;justify-content:space-between;align-items:flex-start">
+        <span class="badge badge-gold">${w.set}</span>
+        <div class="flash-prog">${dailyIdx+1}/${dailyTotal} · 學習</div>
+      </div>
+      <div class="flash-en">${w.en}</div>
+      ${ph?`<div class="flash-ph">${ph}</div>`:''}
+      <div class="flash-zh">${w.zh||''}</div>
+      <div style="margin:0.5rem 0;display:flex;gap:7px;flex-wrap:wrap">
+        <button class="sp-btn" id="sp-en">▶ 聽英文</button>
+        <button class="sp-btn" id="sp-zh">▶ 聽中文</button>
+      </div>
+      ${defHTML}
+      ${s.en?`<div class="flash-sent">${s.en.replace('____',`<strong style="color:var(--pinktext)">${w.en}</strong>`)}<div class="flash-sent-zh">${s.zh}</div></div>`:''}
+      ${memTip?`<div class="mem-tip">${memTip}</div>`:''}
+      <div class="img-wrap"><button class="btn btn-sm btn-secondary" id="show-img" style="margin-top:0.5rem">🖼 圖片聯想</button><img class="img-hint" id="flash-img" alt="${w.en}"></div>
+    </div>
+    <div class="btn-row" style="margin-top:1.1rem">
+      <button class="btn btn-primary" id="fc-next">繼續 NEXT →</button>
+      ${dailyIdx>0?`<button class="btn btn-secondary" id="fc-prev">← 上一個</button>`:''}
+      ${w._temp?`<button class="btn btn-gold btn-sm" id="fc-save">＋ 存入單字庫</button>`:''}
+    </div>`;
+    area.appendChild(fc);
+    document.getElementById('sp-en').onclick=()=>sp(w.en,'en-US');
+    document.getElementById('sp-zh').onclick=()=>sp(w.zh||w.en,'zh-TW');
+    document.getElementById('fc-next').onclick=()=>{dailyIdx++;renderDailyCard();};
+    const pb2=document.getElementById('fc-prev');if(pb2)pb2.onclick=()=>{dailyIdx--;renderDailyCard();};
+    const sv2=document.getElementById('fc-save');
+    if(sv2)sv2.onclick=()=>{
+      let words=ldW();
+      if(!words.find(x=>x.en.toLowerCase()===w.en.toLowerCase())){
+        words.push({en:w.en,zh:w.zh||'',set:'每日學習',source:'daily',def:w.def,defZh:w.defZh,example:w.example,exampleZh:w.exampleZh,addedAt:Date.now()});
+        svW(words);AW=words;toast(`「${w.en}」已存入單字庫 🌸`);delete w._temp;sv2.style.display='none';
+        document.getElementById('ps-words').textContent=AW.length;
+      }else toast('已存在單字庫中');
+    };
+    document.getElementById('show-img').onclick=function(){
+      this.style.display='none';const img=document.getElementById('flash-img');
+      fetch(`https://en.wikipedia.org/w/api.php?action=query&titles=${encodeURIComponent(w.en)}&prop=pageimages&format=json&pithumbsize=320&origin=*`)
+        .then(r=>r.json()).then(d=>{const page=Object.values(d.query.pages)[0];if(page&&page.thumbnail){img.src=page.thumbnail.source;img.onload=()=>img.classList.add('loaded');img.onerror=svgFb;}else svgFb();}).catch(svgFb);
+      function svgFb(){const cols=['e8a0be','f4c6db','c9913a','e8b96a','a0c0e8'];const c=cols[w.en.split('').reduce((a,x)=>a+x.charCodeAt(0),0)%cols.length];const sv=`<svg xmlns="http://www.w3.org/2000/svg" width="300" height="155" viewBox="0 0 300 155"><rect width="300" height="155" fill="#${c}" rx="12"/><text x="150" y="72" font-family="Georgia,serif" font-size="20" fill="#fff" text-anchor="middle" font-weight="bold">${w.en}</text><text x="150" y="103" font-family="serif" font-size="14" fill="rgba(255,255,255,0.88)" text-anchor="middle">${(w.zh||'').slice(0,10)}</text></svg>`;img.src='data:image/svg+xml;base64,'+btoa(unescape(encodeURIComponent(sv)));img.classList.add('loaded');}
+    };
+  }
+}
+
+function renderDailyQuiz(){
+  const area=document.getElementById('daily-area');
+  if(dailyPhase==='quiz-today'){
+    if(dailyIdx>=dailyLearned.length){
+      dailyPhase='quiz-review';
+      const wrongWords=dailyLearned.filter(w=>dailyWrongSet.has(w.en.toLowerCase()));
+      const libWords=[...AW].filter(w=>!dailyLearned.find(d=>d.en.toLowerCase()===w.en.toLowerCase())).sort((a,b)=>srsScore(a)-srsScore(b)).slice(0,20);
+      const seen2=new Set(wrongWords.map(w=>w.en.toLowerCase()));
+      dailyQueue=[...wrongWords,...libWords.filter(w=>!seen2.has(w.en.toLowerCase()))];
+      dailyIdx=0;
+      if(!dailyQueue.length){showDailyComplete();return;}
+      area.innerHTML=`<div class="card" style="text-align:center;padding:1.5rem">
+        <div style="font-size:1.2rem;margin-bottom:0.5rem">🎓</div>
+        <div style="font-weight:600;color:var(--pinktext);margin-bottom:0.3rem">今日單字測驗完成！</div>
+        <div style="font-size:0.82rem;color:var(--text3);margin-bottom:0.9rem">${wrongWords.length>0?`答錯了 <strong style="color:var(--err)">${wrongWords.length}</strong> 個 · 接下來複習錯誤單字 + 資料庫歷史單字（共 ${dailyQueue.length} 個）`:'🌸 全部答對！接下來複習資料庫歷史單字'}</div>
+        <button class="btn btn-primary" onclick="continueReview()">繼續複習 →</button>
+      </div>`;
+      return;
+    }
+    const pct=33+Math.round(dailyIdx/dailyLearned.length*33);
+    document.getElementById('daily-pb').style.width=pct+'%';
+    document.getElementById('daily-status').textContent=`測驗今日單字 ${dailyIdx+1}/${dailyLearned.length}`;
+  }else if(dailyPhase==='quiz-review'){
+    if(dailyIdx>=dailyQueue.length){showDailyComplete();return;}
+    const pct=66+Math.round(dailyIdx/dailyQueue.length*34);
+    document.getElementById('daily-pb').style.width=pct+'%';
+    document.getElementById('daily-status').textContent=`複習 ${dailyIdx+1}/${dailyQueue.length}`;
+  }
+  const w=(dailyPhase==='quiz-today'?dailyLearned:dailyQueue)[dailyIdx];
+  renderDailyQuizCard(area,w,()=>{dailyIdx++;renderDailyQuiz();});
+}
+
+window.continueReview=function(){renderDailyQuiz();};
+
+function renderDailyQuizCard(area,w,onNext){
+  const qt=Math.random()<0.5?'en2zh':'zh2en';
+  const others=shuf(AW.filter(x=>x.en!==w.en)).slice(0,2);
+  const s=w.example?{en:w.example,zh:w.exampleZh||''}:(getSents(w.en)?getSents(w.en)[0]:{en:'',zh:''});
+  const wZh=w.zh||w.defZh||'—';
+  area.innerHTML='';
+  const card=document.createElement('div');card.className='card card-accent';
+  let choices=[],correctIdx;
+  if(qt==='en2zh'){
+    choices=shuf([{l:wZh,ok:true},{l:others[0]?.zh||others[0]?.defZh||'不確定',ok:false},{l:others[1]?.zh||others[1]?.defZh||'未知',ok:false}]);
+    correctIdx=choices.findIndex(c=>c.ok);
+    card.innerHTML=`<div class="badge">選擇題 · 英→中</div><div class="plabel">這個英文單字是什麼意思？</div><div class="pword">${w.en}</div><button class="sp-btn" id="qsp" style="margin:0.4rem 0 0.8rem">▶ 聽發音</button><div class="choices" id="qchs"></div><div class="fb" id="qfb"></div>`;
+  }else{
+    choices=shuf([{l:w.en,ok:true},{l:others[0]?.en||'unknown',ok:false},{l:others[1]?.en||'nothing',ok:false}]);
+    correctIdx=choices.findIndex(c=>c.ok);
+    card.innerHTML=`<div class="badge">選擇題 · 中→英</div><div class="plabel">選出對應的英文單字</div><div class="pzh">${wZh}</div><button class="sp-btn" id="qsp" style="margin:0.5rem 0 0.8rem">▶ 聽中文</button><div class="choices" id="qchs"></div><div class="fb" id="qfb"></div>`;
+  }
+  area.appendChild(card);
+  const spEl=document.getElementById('qsp');
+  spEl.onclick=qt==='en2zh'?()=>sp(w.en,'en-US'):()=>sp(wZh,'zh-TW');
+  const chs=document.getElementById('qchs');
+  ['A','B','C'].forEach((L,i)=>{
+    const b=document.createElement('button');b.className='choice';
+    b.innerHTML=`<span class="cltr">${L}</span>${choices[i].l}`;
+    b.onclick=()=>{
+      if(b.disabled)return;
+      chs.querySelectorAll('.choice').forEach(x=>x.disabled=true);
+      const ok=choices[i].ok;
+      if(ok){b.className='choice c-ok';}else{b.className='choice c-err';chs.querySelectorAll('.choice')[correctIdx].className='choice c-rev';}
+      if(!ok&&dailyPhase==='quiz-today')dailyWrongSet.add(w.en.toLowerCase());
+      beep(ok);updateSRS(w,ok);sp(w.en,'en-US');
+      const fb=document.getElementById('qfb');
+      fb.className='fb show '+(ok?'ok':'err');
+      const sEn=s.en?s.en.replace('____',`<strong>${w.en}</strong>`):'';
+      fb.innerHTML=(ok?'🎉 答對！':'正確答案：')+`<div class="fb-ans">${w.en}</div><div class="fb-zh">${wZh}</div>${sEn?`<div class="fb-sent">${sEn}</div><div class="fb-sent-zh">${s.zh}</div>`:''}`;
+      if(ok){setTimeout(onNext,1200);}else{const nb=document.createElement('button');nb.className='btn btn-primary';nb.textContent='繼續 →';nb.style.marginTop='0.75rem';nb.onclick=onNext;fb.appendChild(nb);}
+    };
+    chs.appendChild(b);
+  });
+}
+
+function showDailyComplete(){
+  document.getElementById('daily-pb').style.width='100%';
+  document.getElementById('daily-status').textContent='今日學習完成！';
+  document.getElementById('daily-area').innerHTML=`<div class="g-result card"><h2>🌸 今日完成！</h2><p>學習 + 測驗 + 複習全部完成</p><div class="g-score">${dailyLearned.length}</div><div style="color:var(--text3);font-size:0.8rem;margin-bottom:1rem">個單字 · 熟練度已更新</div><div class="btn-row" style="justify-content:center"><button class="btn btn-primary" onclick="document.getElementById('start-daily-btn').click()">🔁 再練一輪</button><button class="btn btn-gold" onclick="goTo('practice')">前往練習區 →</button></div></div>`;
+}
+
+window.goTo=function(s){
+  document.querySelectorAll('.nav-tab').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.screen').forEach(x=>x.classList.remove('active'));
+  document.querySelector(`.nav-tab[data-screen="${s}"]`)?.classList.add('active');
+  document.getElementById('screen-'+s)?.classList.add('active');
+  if(s==='practice'){buildPQ();renderPrac();}
+};
+
+// ── PRACTICE ─────────────────────────────────────────────────────────────────
+let pMode='spell-en', pQueue=[], pAnswered=false, pScore=0, pTotal=0, pStreak=0;
+let curW=null;
+
+document.querySelectorAll('[data-mode]').forEach(b=>{
+  b.onclick=()=>{
+    document.querySelectorAll('[data-mode]').forEach(x=>{x.classList.remove('btn-primary');x.classList.add('btn-secondary');});
+    b.classList.remove('btn-secondary');b.classList.add('btn-primary');
+    pMode=b.dataset.mode;buildPQ();renderPrac();
+  };
+});
+
+function buildPQ(){AW=ldW();document.getElementById('ps-words').textContent=AW.length;pQueue=shuf([...AW].sort((a,b)=>srsScore(a)-srsScore(b)));}
+function nextW(){if(!pQueue.length)buildPQ();curW=pQueue.shift();pAnswered=false;}
+function recPrac(ok){pTotal++;if(ok){pScore++;pStreak++;}else pStreak=0;updateSRS(curW,ok);beep(ok);document.getElementById('ps-score').textContent=pScore;document.getElementById('ps-total').textContent=pTotal;document.getElementById('ps-streak').textContent=pStreak;}
+function renderPrac(){nextW();if(!curW)return;const area=document.getElementById('prac-area');area.innerHTML='';if(pMode==='spell-en'||pMode==='spell-zh')renderSpell(area,pMode==='spell-zh'?'zh':'en');else if(pMode==='fill')renderFill(area);else if(pMode==='choice')renderChoice(area);}
+
+function renderSpell(area,fromLang){
+  const w=curW;
+  const wZh=w.zh||w.defZh||w.en;
+  const promptTxt=fromLang==='zh'?wZh:w.en;
+  const promptLang=fromLang==='zh'?'zh-TW':'en-US';
+  const promptLabel=fromLang==='zh'?'看中文，拼出英文單字':'聽英文，拼出這個單字';
+  const target=w.en.toLowerCase();const chars=target.replace(/ /g,'').split('');
+  const card=document.createElement('div');card.className='card';
+  const wds=target.split(' ');let sH='<div class="slots" id="slots">';let si=0;
+  wds.forEach((wd,wi)=>{for(let i=0;i<wd.length;i++){sH+=`<div class="slot" id="sl${si}"></div>`;si++;}if(wi<wds.length-1)sH+='<div class="slot sp">·</div>';});sH+='</div>';
+  const extra='etaoinshrdlcumwfgypbvkjxqz'.split('').filter(c=>!chars.includes(c)).slice(0,4);
+  const hints=shuf([...chars,...extra]);let hH='<div class="hint-ltrs" id="hints">';
+  hints.forEach((l,i)=>{hH+=`<div class="hltr" data-l="${l}" data-hi="${i}" onclick="clickHL(this)">${l}</div>`;});hH+='</div>';
+  card.innerHTML=`
+    <div class="badge">${w.set}</div>
+    <div class="plabel">${promptLabel}</div>
+    <div style="font-family:${fromLang==='zh'?"'Noto Serif TC',serif":"'Playfair Display',serif"};font-size:${fromLang==='zh'?'1.45rem':'1.65rem'};font-weight:700;color:${fromLang==='zh'?'var(--pinktext)':'var(--text)'};margin-bottom:0.25rem">${promptTxt}</div>
+    <button class="sp-btn" id="sp-p" style="margin-bottom:0.7rem">▶ 聽發音</button>
+    ${sH}${hH}
+    <div class="plabel">或直接輸入：</div>
+    <input class="inp" id="type-inp" placeholder="在此輸入英文…" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div style="font-size:0.68rem;color:var(--text3);margin-top:3px">Enter 送出</div>
+    <div class="fb" id="pfb"></div>
+    <div class="btn-row" id="spell-btns">
+      <button class="btn btn-primary" id="chk-btn" style="display:none">確認</button>
+      <button class="btn btn-secondary btn-sm" id="skip-btn">跳過</button>
+      <button class="btn btn-secondary btn-sm" id="hint-btn">💡 提示</button>
+    </div>`;
+  area.appendChild(card);
+  const ti=document.getElementById('type-inp');const fb=document.getElementById('pfb');
+  let filled=new Array(chars.length).fill('');let cur=0;
+  function upSlots(){chars.forEach((_,i)=>{const el=document.getElementById('sl'+i);if(el){el.textContent=filled[i]||'';el.className='slot'+(filled[i]?' fil':'')+(i===cur?' act':'');}});}
+  upSlots();
+  window.clickHL=el=>{if(pAnswered||cur>=chars.length)return;filled[cur]=el.dataset.l;el.classList.add('used');cur++;upSlots();if(cur===chars.length)setTimeout(()=>chk(filled.join('')),200);};
+  ti.addEventListener('input',()=>{const v=ti.value.replace(/ /g,'').toLowerCase();for(let i=0;i<chars.length;i++)filled[i]=v[i]||'';cur=Math.min(v.length,chars.length);upSlots();document.getElementById('chk-btn').style.display=v.length?'inline-flex':'none';});
+  ti.addEventListener('keydown',e=>{if(e.key==='Enter'&&ti.value.trim())chk(ti.value.trim().toLowerCase());});
+  document.getElementById('sp-p').onclick=()=>sp(promptTxt,promptLang);
+  document.getElementById('skip-btn').onclick=renderPrac;
+  document.getElementById('chk-btn').onclick=()=>{if(ti.value.trim())chk(ti.value.trim().toLowerCase());};
+  document.getElementById('hint-btn').onclick=()=>{for(let i=0;i<chars.length;i++){if(!filled[i]){filled[i]=chars[i];cur=i+1;upSlots();const hs=document.querySelectorAll('.hltr:not(.used)');for(const h of hs){if(h.dataset.l===chars[i]){h.classList.add('used');break;}}break;}}};
+  function chk(inp){
+    if(pAnswered)return;pAnswered=true;
+    const ok=inp.replace(/ /g,'').toLowerCase()===chars.join('');
+    recPrac(ok);
+    chars.forEach((_,i)=>{const el=document.getElementById('sl'+i);if(el){el.textContent=chars[i].toUpperCase();el.className='slot '+(ok?'ok':'err');}});
+    const sents=getSents(w.en);const s=sents?sents[Math.floor(Math.random()*sents.length)]:{en:'',zh:''};
+    const fullS=s.en?s.en.replace('____',`<strong>${w.en}</strong>`):'';
+    fb.className='fb show '+(ok?'ok':'err');
+    fb.innerHTML=(ok?'🎉 答對！自動跳下一題…':'正確答案：')+`<div class="fb-ans">${w.en}</div><div class="fb-zh">${wZh}</div>${fullS?`<div class="fb-sent">${fullS}</div><div class="fb-sent-zh">${s.zh}</div>`:''}`;
+    if(s.en)setTimeout(()=>sp(s.en,'en-US',0.8),500);else sp(w.en,'en-US');
+    document.getElementById('chk-btn').style.display='none';document.getElementById('hint-btn').style.display='none';
+    if(ok){document.getElementById('skip-btn').style.display='none';setTimeout(renderPrac,1400);}
+    else{const sb=document.getElementById('skip-btn');sb.textContent='知道了，跳過 →';sb.className='btn btn-primary btn-sm';}
+  }
+  setTimeout(()=>ti.focus(),80);
+}
+
+function renderFill(area){
+  const w=curW;const wZh=w.zh||w.defZh||'—';
+  let sents=getSents(w.en);
+  if(!sents||!sents.length){
+    if(w.def)sents=[{en:`In this context, the word ____ means: ${w.def.charAt(0).toLowerCase()+w.def.slice(1)}`,zh:w.defZh?`「${w.en}」的意思是：${w.defZh}`:`在這個語境中，「${w.en}」的意思是：${wZh}`}];
+    else sents=[{en:`She used the word ____ perfectly in her speech.`,zh:`她在演講中完美地使用了「${wZh}」這個單字。`}];
+  }
+  const s=sents[Math.floor(Math.random()*sents.length)];
+  const displaySen=s.en.includes('____')?s.en:s.en.replace(new RegExp(w.en,'gi'),'____');
+  if(!displaySen.includes('____')){renderPrac();return;}
+  const html=displaySen.replace('____','<span class="blank">_____</span>');
+  const card=document.createElement('div');card.className='card';
+  card.innerHTML=`
+    <div class="badge">${w.set}</div><div class="plabel">填入正確的英文單字</div>
+    <div class="sent-box">${html}<div class="sent-zh">${s.zh}</div></div>
+    <div style="font-size:0.8rem;color:var(--text3);margin-bottom:0.65rem">提示：<span style="color:var(--pinktext);font-family:'Noto Serif TC',serif">${wZh}</span></div>
+    <input class="inp" id="fill-inp" placeholder="填入英文答案…" autocomplete="off" autocorrect="off" spellcheck="false">
+    <div style="font-size:0.68rem;color:var(--text3);margin-top:3px">Enter 送出</div>
+    <div class="fb" id="ffb"></div>
+    <div class="btn-row">
+      <button class="btn btn-primary" id="fchk">確認答案</button>
+      <button class="btn btn-secondary btn-sm" id="fskip">跳過</button>
+      <button class="sp-btn" id="fsp" style="margin:0">▶ 聽例句</button>
+    </div>`;
+  area.appendChild(card);
+  const inp=document.getElementById('fill-inp');
+  function chk(){
+    if(pAnswered)return;const val=inp.value.trim().toLowerCase();if(!val)return;pAnswered=true;
+    const ok=val===w.en.toLowerCase()||(val.length>=w.en.length-1&&w.en.toLowerCase().startsWith(val.slice(0,Math.max(3,val.length-1))));
+    recPrac(ok);inp.className='inp '+(ok?'ok':'err');
+    const fullS=s.en.replace('____',`<strong>${w.en}</strong>`);
+    const fb=document.getElementById('ffb');fb.className='fb show '+(ok?'ok':'err');
+    fb.innerHTML=(ok?'🎉 答對！自動跳下一題…':'正確答案：')+`<div class="fb-ans">${w.en}</div><div class="fb-zh">${wZh}</div><div class="fb-sent">${fullS}</div><div class="fb-sent-zh">${s.zh}</div>`;
+    setTimeout(()=>sp(s.en.replace('____',w.en),'en-US',0.8),500);
+    document.getElementById('fchk').style.display='none';
+    if(ok){document.getElementById('fskip').style.display='none';setTimeout(renderPrac,1400);}
+    else{const sb=document.getElementById('fskip');sb.textContent='知道了，跳過 →';sb.className='btn btn-primary btn-sm';}
+  }
+  inp.addEventListener('keydown',e=>{if(e.key==='Enter')chk();});
+  document.getElementById('fchk').onclick=chk;document.getElementById('fskip').onclick=renderPrac;
+  document.getElementById('fsp').onclick=()=>sp(s.en.replace('____',w.en),'en-US',0.8);
+  setTimeout(()=>inp.focus(),80);
+}
+
+function renderChoice(area){
+  const w=curW;const wZh=w.zh||w.defZh||'—';
+  const qt=['en2zh','zh2en','audio2en'][0|Math.random()*3];
+  const others=shuf(AW.filter(x=>x.en!==w.en)).slice(0,2);
+  const sents=getSents(w.en);const s=sents?sents[0]:{en:'',zh:''};
+  const card=document.createElement('div');card.className='card';
+  let choices=[],correctIdx;
+  if(qt==='en2zh'){
+    choices=shuf([{l:wZh,ok:true},{l:others[0]?.zh||others[0]?.defZh||'—',ok:false},{l:others[1]?.zh||others[1]?.defZh||'—',ok:false}]);
+    correctIdx=choices.findIndex(c=>c.ok);
+    card.innerHTML=`<div class="badge">${w.set}</div><div class="plabel">英文→中文 選擇題</div><div class="pword">${w.en}</div><button class="sp-btn" id="csp" style="margin:0.4rem 0 0.8rem">▶ 聽單字</button><div class="choices" id="cchs"></div><div class="fb" id="cfb"></div>`;
+  }else if(qt==='zh2en'){
+    choices=shuf([{l:w.en,ok:true},{l:others[0]?.en||'—',ok:false},{l:others[1]?.en||'—',ok:false}]);
+    correctIdx=choices.findIndex(c=>c.ok);
+    card.innerHTML=`<div class="badge">${w.set}</div><div class="plabel">中文→英文 選擇題</div><div class="pzh">${wZh}</div><button class="sp-btn" id="csp" style="margin:0.5rem 0 0.8rem">▶ 聽中文</button><div class="choices" id="cchs"></div><div class="fb" id="cfb"></div>`;
+  }else{
+    choices=shuf([{l:w.en,ok:true},{l:others[0]?.en||'—',ok:false},{l:others[1]?.en||'—',ok:false}]);
+    correctIdx=choices.findIndex(c=>c.ok);
+    card.innerHTML=`<div class="badge">${w.set}</div><div class="plabel">🔊 聽發音，選出正確拼字</div><div style="display:flex;align-items:center;gap:8px;margin-bottom:0.75rem"><button class="btn btn-primary btn-sm" id="csp">▶▶ 播放發音</button><span style="font-size:0.78rem;color:var(--text3)">提示：${wZh}</span></div><div class="choices" id="cchs"></div><div class="fb" id="cfb"></div>`;
+  }
+  area.appendChild(card);
+  const spBtn=document.getElementById('csp');
+  spBtn.onclick=qt==='zh2en'?()=>sp(wZh,'zh-TW'):()=>sp(w.en,'en-US');
+  const chs=document.getElementById('cchs');
+  ['A','B','C'].forEach((L,i)=>{
+    const b=document.createElement('button');b.className='choice';
+    b.innerHTML=`<span class="cltr">${L}</span>${choices[i].l}`;
+    b.onclick=()=>{
+      if(b.disabled)return;chs.querySelectorAll('.choice').forEach(x=>x.disabled=true);
+      pAnswered=true;const ok=choices[i].ok;recPrac(ok);
+      if(ok){b.className='choice c-ok';}else{b.className='choice c-err';chs.querySelectorAll('.choice')[correctIdx].className='choice c-rev';}
+      const fullS=s.en?s.en.replace('____',`<strong>${w.en}</strong>`):'';
+      const fb=document.getElementById('cfb');fb.className='fb show '+(ok?'ok':'err');
+      fb.innerHTML=(ok?'🎉 答對！自動跳下一題…':'正確答案：')+`<div class="fb-ans">${w.en}</div><div class="fb-zh">${wZh}</div>${fullS?`<div class="fb-sent">${fullS}</div><div class="fb-sent-zh">${s.zh}</div>`:''}`;
+      sp(w.en,'en-US');
+      if(ok){setTimeout(renderPrac,1300);}else{const nb=document.createElement('button');nb.className='btn btn-primary';nb.textContent='知道了，跳過 →';nb.style.marginTop='0.75rem';nb.onclick=renderPrac;fb.appendChild(nb);}
+    };
+    chs.appendChild(b);
+  });
+}
+
+document.addEventListener('keydown',e=>{if(e.key==='ArrowRight'&&pAnswered)renderPrac();});
+
+
+
+// ── LIBRARY ──────────────────────────────────────────────────────────────────
+let libFilter='all',libSearch='';
+
+function renderLib(){
+  AW=ldW();WS=ldS();
+  const counts={new:0,ok:0,err:0,master:0};
+  AW.forEach(w=>counts[getStatus(w)]++);
+  document.getElementById('sum-bar').innerHTML=`
+    <div class="sum-item"><div class="dot" style="background:var(--text3)"></div><span style="color:var(--text3)">未測試 ${counts.new}</span></div>
+    <div class="sum-item"><div class="dot" style="background:var(--ok)"></div><span style="color:var(--ok)">答對 ${counts.ok}</span></div>
+    <div class="sum-item"><div class="dot" style="background:var(--err)"></div><span style="color:var(--err)">答錯 ${counts.err}</span></div>
+    <div class="sum-item"><div class="dot" style="background:var(--pink)"></div><span style="color:var(--pinktext)">已掌握 ${counts.master}</span></div>
+    <div class="sum-item" style="margin-left:auto"><span style="font-size:0.7rem;color:var(--text3)">共 ${AW.length} 個</span></div>`;
+
+  let list=[...AW];
+  if(libFilter!=='all')list=list.filter(w=>getStatus(w)===libFilter);
+  if(libSearch)list=list.filter(w=>w.en.toLowerCase().includes(libSearch)||w.zh.includes(libSearch));
+
+  const tb=document.getElementById('lib-body');
+  if(!list.length){tb.innerHTML=`<tr><td colspan="6" style="text-align:center;color:var(--text3);padding:1.4rem;font-size:0.8rem">沒有符合條件的單字</td></tr>`;return;}
+  const sL={new:'未測試',ok:'答對過✓',err:'答錯過✗',master:'已掌握🌸'};
+  const sC={new:'s-new',ok:'s-ok',err:'s-err',master:'s-master'};
+  tb.innerHTML=list.map(w=>{
+    const k=stKey(w);const s=WS[k]||{c:0,w:0};const st=getStatus(w);
+    const src=w.source==='builtin'?'內建':w.source==='dict'?'字典':w.source==='upload'?'上傳':'手動';
+    return `<tr>
+      <td><span class="t-en">${capFirst(w.en)}</span></td>
+      <td><span class="t-zh">${w.zh||'—'}</span></td>
+      <td><span class="t-set">${src}</span></td>
+      <td><span class="sbadge ${sC[st]}">${sL[st]}</span></td>
+      <td style="font-size:0.72rem;font-family:'DM Mono',monospace"><span style="color:var(--ok)">✓${s.c}</span>&nbsp;<span style="color:var(--err)">✗${s.w}</span></td>
+      <td><button class="sp-btn" onclick="sp('${w.en.replace(/'/g,"\\'")}','en-US')" style="margin:0;padding:2px 8px;font-size:0.68rem">▶</button></td>
+    </tr>`;
+  }).join('');
+}
+
+document.querySelectorAll('.ftab').forEach(t=>{
+  t.onclick=()=>{document.querySelectorAll('.ftab').forEach(x=>x.classList.remove('active'));t.classList.add('active');libFilter=t.dataset.filter;renderLib();};
+});
+document.getElementById('lib-search').addEventListener('input',e=>{libSearch=e.target.value.trim().toLowerCase();renderLib();});
+
+// ── UPLOAD ───────────────────────────────────────────────────────────────────
+let pendingWords=[],pendingFile='';
+
+function renderFileList(){
+  UF=ldF();
+  const fl=document.getElementById('file-list');
+  if(!UF.length){fl.innerHTML='<div style="color:var(--text3);font-size:0.8rem;padding:0.4rem 0">尚未上傳任何檔案</div>';return;}
+  fl.innerHTML=UF.map((f,i)=>`
+    <div class="f-item">
+      <div><div class="f-name">${f.name}</div><div class="f-meta">${f.count}個單字 · ${f.date} · 集：${f.set}</div></div>
+      <button class="del-btn" onclick="delFile(${i})">🗑</button>
+    </div>`).join('');
+}
+window.delFile=function(i){
+  if(!confirm('確定刪除這個檔案的單字？'))return;
+  UF=ldF();const f=UF[i];let w=ldW();
+  w=w.filter(x=>!(x.source==='upload'&&x.set===f.set));
+  svW(w);AW=w;UF.splice(i,1);svF(UF);renderFileList();toast('已刪除');
+};
+
+const upZone=document.getElementById('up-zone');
+const fileInp=document.getElementById('file-inp');
+upZone.addEventListener('click',()=>fileInp.click());
+upZone.addEventListener('dragover',e=>{e.preventDefault();upZone.classList.add('drag');});
+upZone.addEventListener('dragleave',()=>upZone.classList.remove('drag'));
+upZone.addEventListener('drop',e=>{e.preventDefault();upZone.classList.remove('drag');handleFiles(e.dataTransfer.files);});
+fileInp.addEventListener('change',()=>handleFiles(fileInp.files));
+
+function parseCSVLine(line){
+  const r=[];let c='';let q=false;
+  for(const ch of line){if(ch==='"'){q=!q;}else if(ch===','&&!q){r.push(c);c='';}else c+=ch;}
+  r.push(c);return r.map(s=>s.trim());
+}
+function parseCSV(text,fileName){
+  const lines=text.split(/\r?\n/).map(l=>l.trim()).filter(l=>l);
+  const result=[];
+  const setName=fileName.replace(/\.[^.]+$/,'').slice(0,20);
+  if(lines[0]&&lines[0].includes('名稱')){
+    lines.slice(1).forEach(line=>{
+      const cols=parseCSVLine(line);
+      for(let i=1;i<=10;i++){
+        const raw=(cols[i]||'').trim();if(!raw)continue;
+        const m=raw.match(/^([a-zA-Z][a-zA-Z\s\-'\/]{1,40}?)\s*([^\x00-\x7F].*)$/);
+        if(m){const en=m[1].trim().toLowerCase();const zh=m[2].trim();if(en.length>1)result.push({en,zh,set:setName});}
+        else if(!/[^\x00-\x7F]/.test(raw)&&raw.length>1)result.push({en:raw.toLowerCase(),zh:'',set:setName});
+      }
+    });
+  }else{
+    lines.forEach(line=>{
+      if(!line||line.startsWith('#'))return;
+      const parts=parseCSVLine(line);
+      if(parts.length>=2){const en=parts[0].trim().toLowerCase();const zh=parts[1].trim();if(en)result.push({en,zh,set:setName});}
+      else if(parts.length===1&&parts[0].trim())result.push({en:parts[0].trim().toLowerCase(),zh:'',set:setName});
+    });
+  }
+  return result;
+}
+function parseTextForWords(text,fileName){
+  const result=[];const setName=fileName.replace(/\.[^.]+$/,'').slice(0,20);
+  const lines=text.split(/[\n\r]+/).map(l=>l.trim()).filter(l=>l);
+  lines.forEach(line=>{
+    const parts=line.split(/[,，\t]+/).map(s=>s.trim());
+    if(parts.length>=2){
+      const en=parts[0].toLowerCase();const zh=parts[1];
+      if(/^[a-zA-Z\s\-'\/]+$/.test(en)&&en.length>1&&/[^\x00-\x7F]/.test(zh)){result.push({en,zh,set:setName});return;}
+    }
+    const m=line.match(/^([a-zA-Z][a-zA-Z\s\-'\/]{1,40}?)\s{2,}([^\x00-\x7F].{1,30})$/);
+    if(m){result.push({en:m[1].trim().toLowerCase(),zh:m[2].trim(),set:setName});return;}
+    const m2=line.match(/^([a-zA-Z][a-zA-Z\s\-'\/]{1,30})[（(]([^）)]+)[）)]/);
+    if(m2&&/[^\x00-\x7F]/.test(m2[2])){result.push({en:m2[1].trim().toLowerCase(),zh:m2[2].trim(),set:setName});}
+  });
+  if(!result.length)return parseCSV(text,fileName);
+  return result;
+}
+function handleFiles(files){
+  if(!files||!files.length)return;
+  const file=files[0];pendingFile=file.name;
+  const ext=file.name.split('.').pop().toLowerCase();
+  if(ext==='csv'||ext==='txt'){
+    const r=new FileReader();r.onload=e=>{pendingWords=parseCSV(e.target.result,file.name);showPreview(pendingWords,file.name);};r.readAsText(file,'UTF-8');
+  }else if(ext==='docx'){parseDocx(file);}
+  else if(ext==='xlsx'||ext==='xls'){parseXlsx(file);}
+  else if(ext==='pdf'){parsePdf(file);}
+  else toast('不支援此格式，請用 CSV/TXT/Word/Excel/PDF');
+}
+function parseDocx(file){
+  if(!window.mammoth){
+    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/mammoth/1.6.0/mammoth.browser.min.js';
+    s.onload=()=>parseDocx(file);s.onerror=()=>toast('Word解析器載入失敗，請改用CSV');document.head.appendChild(s);return;
+  }
+  const r=new FileReader();r.onload=e=>{
+    mammoth.extractRawText({arrayBuffer:e.target.result}).then(res=>{pendingWords=parseTextForWords(res.value,file.name);showPreview(pendingWords,file.name);}).catch(()=>toast('Word解析失敗'));
+  };r.readAsArrayBuffer(file);
+}
+function parseXlsx(file){
+  if(!window.XLSX){
+    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js';
+    s.onload=()=>parseXlsx(file);s.onerror=()=>toast('Excel解析器載入失敗，請改用CSV');document.head.appendChild(s);return;
+  }
+  const r=new FileReader();r.onload=e=>{
+    try{const wb=XLSX.read(new Uint8Array(e.target.result),{type:'array'});
+      const ws=wb.Sheets[wb.SheetNames[0]];const csv=XLSX.utils.sheet_to_csv(ws);
+      pendingWords=parseCSV(csv,file.name);showPreview(pendingWords,file.name);}
+    catch(err){toast('Excel解析失敗');}
+  };r.readAsArrayBuffer(file);
+}
+function parsePdf(file){
+  if(!window.pdfjsLib){
+    const s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js';
+    s.onload=()=>{window.pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';parsePdf(file);};
+    s.onerror=()=>toast('PDF解析器載入失敗');document.head.appendChild(s);return;
+  }
+  const r=new FileReader();r.onload=async e=>{
+    try{const pdf=await pdfjsLib.getDocument({data:new Uint8Array(e.target.result)}).promise;
+      let text='';for(let i=1;i<=pdf.numPages;i++){const p=await pdf.getPage(i);const c=await p.getTextContent();text+=c.items.map(x=>x.str).join(' ')+'\n';}
+      pendingWords=parseTextForWords(text,file.name);showPreview(pendingWords,file.name);}
+    catch(err){toast('PDF解析失敗');}
+  };r.readAsArrayBuffer(file);
+}
+function showPreview(words,fileName){
+  const pp=document.getElementById('parse-preview'),pc=document.getElementById('preview-content');
+  if(!words.length){pc.innerHTML='<div style="color:var(--err);font-size:0.8rem">無法解析，請確認格式</div>';}
+  else{pc.innerHTML=`<div style="color:var(--text3);font-size:0.8rem;margin-bottom:0.45rem">解析到 <strong style="color:var(--pinktext)">${words.length}</strong> 個單字，來源：${fileName}</div>
+    <div class="prev-wrap"><table class="prev-tbl"><thead><tr><th>英文</th><th>中文</th></tr></thead>
+    <tbody>${words.slice(0,30).map(w=>`<tr><td style="font-family:'DM Mono',monospace;color:var(--pinktext)">${w.en}</td><td style="font-family:'Noto Serif TC',serif">${w.zh||'—'}</td></tr>`).join('')}
+    ${words.length>30?`<tr><td colspan="2" style="color:var(--text3);text-align:center;font-size:0.7rem;padding:5px">還有 ${words.length-30} 個…</td></tr>`:''}
+    </tbody></table></div>`;}
+  pp.style.display='block';
+}
+document.getElementById('confirm-up').onclick=()=>{
+  if(!pendingWords.length)return;
+  let words=ldW();const setName=pendingWords[0].set;
+  const existing=new Set(words.map(w=>w.en.toLowerCase()+'|'+w.set));
+  let added=0;
+  pendingWords.forEach(w=>{const k=w.en.toLowerCase()+'|'+setName;if(!existing.has(k)){words.push({...w,source:'upload',addedAt:Date.now()});added++;}});
+  svW(words);AW=words;
+  UF=ldF();UF.push({name:pendingFile,set:setName,count:added,date:new Date().toLocaleDateString('zh-TW')});svF(UF);
+  document.getElementById('parse-preview').style.display='none';fileInp.value='';pendingWords=[];
+  renderFileList();toast(`✓ 成功加入 ${added} 個新單字！`);
+  document.getElementById('ps-words').textContent=AW.length;
+};
+document.getElementById('cancel-up').onclick=()=>{document.getElementById('parse-preview').style.display='none';pendingWords=[];fileInp.value='';};
+
+// ── ADD WORD ─────────────────────────────────────────────────────────────────
+function capFirst(str){
+  if(!str)return str;
+  return str.replace(/(?:^|\s)([a-z])/g,(m,ch)=>m.replace(ch,ch.toUpperCase()));
+}
+
+document.getElementById('add-btn').onclick=()=>{
+  const rawEn=document.getElementById('add-en').value.trim();
+  const zh=document.getElementById('add-zh').value.trim();
+  const fb=document.getElementById('add-fb');
+  if(!rawEn){fb.textContent='請輸入英文單字';fb.style.color='var(--err)';fb.style.display='block';return;}
+  const en=rawEn.toLowerCase();
+  let words=ldW();
+  if(words.find(w=>w.en.toLowerCase()===en)){
+    fb.textContent='已存在（自動去重）';fb.style.color='var(--gold)';fb.style.display='block';
+    setTimeout(()=>fb.style.display='none',2200);return;
+  }
+  words.push({en,zh,set:'自訂單字',source:'manual',addedAt:Date.now()});
+  svW(words);AW=words;
+  document.getElementById('add-en').value='';document.getElementById('add-zh').value='';
+  fb.textContent='✓ 已新增「'+capFirst(en)+'」';fb.style.color='var(--ok)';fb.style.display='block';
+  setTimeout(()=>fb.style.display='none',2200);
+  renderRecent();
+  toast('「'+capFirst(en)+'」已加入單字庫 🌸');
+  document.getElementById('ps-words').textContent=AW.length;
+};
+
+function renderRecent(){
+  AW=ldW();
+  const recent=[...AW].sort((a,b)=>(b.addedAt||0)-(a.addedAt||0)).slice(0,20);
+  const cont=document.getElementById('recent-words');
+  if(!recent.length){cont.innerHTML='<div style="color:var(--text3);font-size:0.82rem;padding:0.4rem 0">尚無單字</div>';return;}
+  cont.innerHTML=recent.map(w=>{
+    const idx=AW.findIndex(x=>x.en===w.en&&x.set===w.set);
+    const safe=w.en.replace(/\\/g,'\\\\').replace(/'/g,"\\'");
+    const safeZh=(w.zh||'').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+    return '<div style="display:flex;align-items:center;gap:6px;padding:0.5rem 0.85rem;background:var(--surface);border:1px solid var(--border2);border-radius:10px;margin-bottom:0.4rem">'
+      +'<span style="font-family:\'DM Mono\',monospace;font-size:0.81rem;color:var(--text);min-width:90px;flex-shrink:0">'+capFirst(w.en)+'</span>'
+      +'<input value="'+safeZh+'" placeholder="中文" data-idx="'+idx+'" onchange="updateWordZh(this)" '
+      +'style="flex:1;padding:3px 7px;background:var(--bg2);border:1px solid var(--border2);border-radius:6px;font-family:\'Noto Serif TC\',serif;font-size:0.77rem;color:var(--text);outline:none;min-width:60px" '
+      +'onfocus="this.style.borderColor=\'var(--pink)\'" onblur="this.style.borderColor=\'var(--border2)\'">'
+      +'<button class="sp-btn" onclick="sp(\''+safe+'\',\'en-US\')" style="padding:2px 7px;font-size:0.67rem;margin:0;flex-shrink:0">▶</button>'
+      +'<button onclick="deleteWord('+idx+')" style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:0.9rem;padding:0 2px;flex-shrink:0" title="刪除">🗑</button>'
+      +'</div>';
+  }).join('');
+}
+
+window.updateWordZh=function(input){
+  const idx=parseInt(input.dataset.idx);
+  let words=ldW();
+  if(idx>=0&&idx<words.length){words[idx].zh=input.value.trim();svW(words);AW=words;toast('✓ 中文已更新');}
+};
+
+window.deleteWord=function(idx){
+  if(!confirm('確定要刪除這個單字嗎？'))return;
+  let words=ldW();
+  if(idx<0||idx>=words.length)return;
+  const w=words[idx];
+  words.splice(idx,1);
+  svW(words);AW=words;renderRecent();
+  document.getElementById('ps-words').textContent=AW.length;
+  toast('「'+capFirst(w.en)+'」已刪除');
+};
+
+// ── INIT ─────────────────────────────────────────────────────────────────────
+buildPQ();
+renderPrac();
+document.getElementById('ps-words').textContent=AW.length;
+
+// ── PWA SETUP ────────────────────────────────────────────────────────────────
+(function setupPWA(){
+  // Inline manifest as blob URL (works from any origin including claude.ai)
+  const manifest={
+    name:'英文單詞練習',
+    short_name:'單詞練習',
+    description:'Jenny 英文單詞練習 App',
+    start_url:location.href,
+    display:'standalone',
+    orientation:'portrait',
+    background_color:'#fdf8ee',
+    theme_color:'#fdf8ee',
+    icons:[
+      {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 192 192'%3E%3Crect width='192' height='192' rx='32' fill='%23e8a0be'/%3E%3Ctext x='96' y='128' font-size='100' text-anchor='middle'%3E📖%3C/text%3E%3C/svg%3E",sizes:'192x192',type:'image/svg+xml'},
+      {src:"data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 512 512'%3E%3Crect width='512' height='512' rx='80' fill='%23e8a0be'/%3E%3Ctext x='256' y='340' font-size='280' text-anchor='middle'%3E📖%3C/text%3E%3C/svg%3E",sizes:'512x512',type:'image/svg+xml'},
+    ]
+  };
+  const blob=new Blob([JSON.stringify(manifest)],{type:'application/json'});
+  const manifestURL=URL.createObjectURL(blob);
+  document.getElementById('pwa-manifest').href=manifestURL;
+
+  // Apple touch icon (inline SVG)
+  const iconSVG="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' rx='30' fill='%23e8a0be'/%3E%3Ctext x='90' y='122' font-size='95' text-anchor='middle'%3E📖%3C/text%3E%3C/svg%3E";
+  document.getElementById('pwa-icon').href=iconSVG;
+
+  // Install prompt (Android Chrome / Edge)
+  let deferredPrompt=null;
+  window.addEventListener('beforeinstallprompt',e=>{
+    e.preventDefault();deferredPrompt=e;
+    setTimeout(()=>document.getElementById('pwa-banner').classList.add('show'),2000);
+  });
+  document.getElementById('pwa-install-btn').onclick=async()=>{
+    if(deferredPrompt){
+      deferredPrompt.prompt();
+      const{outcome}=await deferredPrompt.userChoice;
+      deferredPrompt=null;
+      document.getElementById('pwa-banner').classList.remove('show');
+      if(outcome==='accepted')toast('🌸 App 已安裝到主畫面！');
+    }else{
+      // iOS Safari manual instructions
+      showIOSInstallGuide();
+    }
+  };
+
+  // iOS detection — show banner after a few seconds if not standalone
+  const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  const isStandalone=window.navigator.standalone===true||window.matchMedia('(display-mode: standalone)').matches;
+  if(isIOS&&!isStandalone){
+    setTimeout(()=>document.getElementById('pwa-banner').classList.add('show'),3000);
+    document.getElementById('pwa-install-btn').onclick=showIOSInstallGuide;
+  }
+
+  function showIOSInstallGuide(){
+    document.getElementById('pwa-banner').classList.remove('show');
+    const overlay=document.createElement('div');
+    overlay.style.cssText='position:fixed;inset:0;background:rgba(45,31,45,0.55);z-index:2000;display:flex;align-items:flex-end;justify-content:center;padding:1rem';
+    overlay.innerHTML=`<div style="background:var(--surface);border-radius:20px;padding:1.5rem;max-width:400px;width:100%;box-shadow:0 -4px 30px rgba(45,31,45,0.2)">
+      <div style="font-size:1rem;font-weight:600;color:var(--pinktext);margin-bottom:0.8rem">📲 加到主畫面（iOS）</div>
+      <div style="font-size:0.84rem;color:var(--text2);line-height:1.7">
+        <div style="margin-bottom:0.4rem">1️⃣ 點擊 Safari 底部的 <strong>分享按鈕</strong> □↑</div>
+        <div style="margin-bottom:0.4rem">2️⃣ 向下滑，找到 <strong>「加入主畫面」</strong></div>
+        <div>3️⃣ 點擊 <strong>「新增」</strong> 完成安裝 🌸</div>
+      </div>
+      <button onclick="this.closest('div[style]').remove()" class="btn btn-primary" style="width:100%;margin-top:1rem;justify-content:center">知道了</button>
+    </div>`;
+    document.body.appendChild(overlay);
+    overlay.onclick=e=>{if(e.target===overlay)overlay.remove();};
+  }
+
+  // Register service worker for offline support
+  if('serviceWorker' in navigator){
+    const swCode=`
+      const CACHE='jenny-vocab-v1';
+      const ASSETS=[self.location.href];
+      self.addEventListener('install',e=>e.waitUntil(caches.open(CACHE).then(c=>c.addAll(ASSETS))));
+      self.addEventListener('fetch',e=>e.respondWith(caches.match(e.request).then(r=>r||fetch(e.request).catch(()=>caches.match(e.request)))));
+    `;
+    const swBlob=new Blob([swCode],{type:'application/javascript'});
+    const swURL=URL.createObjectURL(swBlob);
+    navigator.serviceWorker.register(swURL,{scope:'./'}).catch(()=>{});
+  }
+})();
+</script>
+</body>
+</html>
